@@ -5,10 +5,10 @@
  * and L2 norm from Mathlens/src/core/math/vectorNorms.js.
  */
 
-import { add, subtract, scale, normalize } from '../../../Mathlens/src/core/math/qrDecomposition.js';
-import { l2Norm } from '../../../Mathlens/src/core/math/vectorNorms.js';
-import { transformPoint } from '../../../Mathlens/src/core/math/transforms.js';
-import { get2DRotationMatrix } from '../../../Mathlens/src/core/math/rubikCube.js';
+import { add, subtract, scale, normalize } from '../../../MathLens(MAIN)/src/core/math/qrDecomposition.js';
+import { l2Norm } from '../../../MathLens(MAIN)/src/core/math/vectorNorms.js';
+import { transformPoint } from '../../../MathLens(MAIN)/src/core/math/transforms.js';
+import { get2DRotationMatrix } from '../../src/games/rubrics/utils/rubikCube.js';
 
 export const BOARD_MIN = 0;
 export const BOARD_MAX = 10;

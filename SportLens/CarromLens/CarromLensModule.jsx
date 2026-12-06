@@ -58,10 +58,11 @@ const CARROM_STEPS = [
   }
 ];
 
-export default function CarromLensModule({ isAdvanced: propIsAdvanced }) {
+export default function CarromLensModule({ level: controlledLevel, isAdvanced: propIsAdvanced }) {
   const [lessonStep, setLessonStep] = useState(1);
   const [level, setLevel] = useState(() => {
-    return (typeof window !== 'undefined' && localStorage.getItem('mathlens_level')) || 'basic';
+    if (typeof window === 'undefined') return 'basic';
+    return localStorage.getItem('sportlens_level') || localStorage.getItem('mathlens_level') || 'basic';
   });
 
   useEffect(() => {
@@ -69,14 +70,23 @@ export default function CarromLensModule({ isAdvanced: propIsAdvanced }) {
       if (e.detail) {
         setLevel(e.detail);
       } else {
-        setLevel(localStorage.getItem('mathlens_level') || 'basic');
+        setLevel(localStorage.getItem('sportlens_level') || localStorage.getItem('mathlens_level') || 'basic');
       }
     };
+    window.addEventListener('sportlens_level_change', handleLevelChange);
     window.addEventListener('mathlens_level_change', handleLevelChange);
-    return () => window.removeEventListener('mathlens_level_change', handleLevelChange);
+    return () => {
+      window.removeEventListener('sportlens_level_change', handleLevelChange);
+      window.removeEventListener('mathlens_level_change', handleLevelChange);
+    };
   }, []);
 
-  const isAdvanced = typeof propIsAdvanced === 'boolean' ? propIsAdvanced : level === 'advanced';
+  const isAdvanced =
+    typeof propIsAdvanced === 'boolean'
+      ? propIsAdvanced
+      : controlledLevel
+      ? controlledLevel === 'advanced'
+      : level === 'advanced';
   const activeStepMeta = CARROM_STEPS[lessonStep - 1];
   const progressPct = (lessonStep / CARROM_STEPS.length) * 100;
 

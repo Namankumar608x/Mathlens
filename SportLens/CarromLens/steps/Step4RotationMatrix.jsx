@@ -9,7 +9,7 @@ import {
   Compass
 } from 'lucide-react';
 import CarromBoard from '../components/CarromBoard';
-import { MathView } from '../../../Mathlens/src/components/math/MathView';
+import { MathView } from '../../src/components/common/MathView';
 import {
   INITIAL_COIN_POS,
   INITIAL_ROTATION_VECTOR,

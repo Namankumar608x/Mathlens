@@ -663,15 +663,16 @@ export const FEATURES = [
     category: 'transformations',
     categoryLabel: 'Transformations',
     icon: Compass,
-    formula: 'd = C - S,  d̂ = d / ‖d‖₂,  Cₙ = C₀ + nΔr',
-    rawFormula: '\\mathbf{d} = C - S, \\quad \\hat{\\mathbf{d}} = \\frac{\\mathbf{d}}{\\|\\mathbf{d}\\|_2}, \\quad C_n = C_0 + n\\Delta r',
-    summary: 'Explore how coordinate vectors, vector subtraction, Euclidean distance, unit direction vectors, and vector addition describe striker and coin movement on a carrom board.',
+    formula: 'd = C - S,  d̂ = d / ‖d‖₂,  Cₙ = C₀ + nΔr,  d_θ = R(θ)d₀',
+    rawFormula: '\\mathbf{d} = C - S, \\quad \\hat{\\mathbf{d}} = \\frac{\\mathbf{d}}{\\|\\mathbf{d}\\|_2}, \\quad C_n = C_0 + n\\Delta r, \\quad d_\\theta = R(\\theta)d_0',
+    summary: 'Explore how coordinate vectors, vector subtraction, Euclidean distance, unit direction vectors, vector addition, and 2×2 rotation matrices describe striker and coin movement on a carrom board.',
     concepts: [
       'Carrom Board as a 10×10 Coordinate Plane',
       'Coin and Striker Position Vectors',
       'Relative Displacement d = C − S',
       'Euclidean Distance and Unit Direction Vectors',
-      'Vector Addition for Coin Movement'
+      'Vector Addition for Coin Movement',
+      '2×2 Rotation Matrices R(θ) for Aiming'
     ],
     keywords: [
       'carrom',
@@ -683,6 +684,7 @@ export const FEATURES = [
       'euclidean distance',
       'unit vector',
       'vector addition',
+      'rotation matrix',
       'striker',
       'coin movement'
     ]

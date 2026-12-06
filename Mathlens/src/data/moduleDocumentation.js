@@ -2712,6 +2712,12 @@ export const MODULE_DOCUMENTATION = {
         content:
           'A displacement Δr updates the coin position by addition. Repeating the same displacement n times gives Cₙ = C₀ + nΔr, with positions clamped to the board boundaries.',
         formula: '\\mathbf{C}_{n+1} = \\mathbf{C}_n + \\Delta\\mathbf{r}, \\quad \\mathbf{C}_n = \\mathbf{C}_0 + n\\Delta\\mathbf{r}'
+      },
+      {
+        title: 'Direction of Motion Using Rotation Matrices',
+        content:
+          'Multiplying an initial displacement vector d₀ (such as [1, 0]ᵀ or [0, 1]ᵀ) by the 2×2 rotation matrix R(θ) rotates the motion direction by θ while preserving vector magnitude, producing Cₙ = C₀ + n d_θ.',
+        formula: 'R(\\theta) = \\begin{bmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{bmatrix}, \\quad d_\\theta = R(\\theta)d_0'
       }
     ],
     howItWorks: [
@@ -2732,8 +2738,8 @@ export const MODULE_DOCUMENTATION = {
       },
       {
         step: 4,
-        title: 'Add a Displacement',
-        description: 'Advance the coin by adding Δr to its current position and keep each coordinate within [0, 10].'
+        title: 'Add a Displacement & Rotate with R(θ)',
+        description: 'Advance the coin by Cₙ = C₀ + nΔr and rotate base direction vectors via d_θ = R(θ)d₀ while keeping positions inside [0, 10].'
       }
     ],
     symbols: [
@@ -2742,7 +2748,9 @@ export const MODULE_DOCUMENTATION = {
       { symbol: 'd = C − S', name: 'Displacement Vector', meaning: 'The vector pointing from the striker to the coin.' },
       { symbol: '‖d‖₂', name: 'Euclidean Distance', meaning: 'The straight-line distance between the striker and coin.' },
       { symbol: 'd̂', name: 'Unit Direction Vector', meaning: 'A length-one vector pointing in the direction from striker to coin.' },
-      { symbol: 'Δr', name: 'Movement Displacement', meaning: 'The vector added to the coin position for each movement step.' }
+      { symbol: 'Δr', name: 'Movement Displacement', meaning: 'The vector added to the coin position for each movement step.' },
+      { symbol: 'R(θ)', name: 'Rotation Matrix', meaning: 'The 2×2 matrix [[cos θ, −sin θ], [sin θ, cos θ]] rotating a displacement vector by θ.' },
+      { symbol: 'd_θ = R(θ)d₀', name: 'Rotated Displacement', meaning: 'The transformed step vector applied repeatedly as Cₙ = C₀ + n d_θ.' }
     ],
     workedExample: {
       title: 'Finding the Aim Direction',
@@ -2761,7 +2769,8 @@ export const MODULE_DOCUMENTATION = {
       'Dragging either piece changes the displacement vector and distance immediately.',
       'The unit direction has length one and preserves the direction of the original displacement.',
       'When the striker and coin overlap, no unit direction exists because normalizing the zero vector would divide by zero.',
-      'Adding a displacement changes a position vector while keeping the result within the board boundaries.'
+      'Adding a displacement changes a position vector while keeping the result within the board boundaries.',
+      'Rotating a displacement vector with R(θ) changes its direction by θ without altering its length.'
     ],
     applications: [
       { name: 'Robot Navigation', desc: 'Represent a target offset as a vector and normalize it to obtain a heading direction.' },
@@ -2772,7 +2781,7 @@ export const MODULE_DOCUMENTATION = {
       'A position on the board is represented by a 2D vector.',
       'Subtracting two position vectors gives the direction and distance between them.',
       'Normalizing a nonzero displacement creates a unit direction vector.',
-      'Vector addition updates position, while clamping keeps movement inside the board.'
+      'Vector addition updates position, while rotation matrices R(θ) steer the direction of motion inside [0, 10]².'
     ]
   }
 };

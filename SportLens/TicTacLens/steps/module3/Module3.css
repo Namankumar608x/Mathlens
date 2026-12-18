@@ -1,4 +1,10 @@
 .module3-container {
+  --m3-card: var(--bg-tertiary, #191411);
+  --m3-surface: var(--bg-secondary, #130F0D);
+  --m3-text: var(--text-primary);
+  --m3-muted: var(--text-secondary);
+  --m3-border: var(--border-color);
+  --m3-accent: var(--accent-primary);
   --m3-card: var(--bg-card, var(--card-bg, #ffffff));
   --m3-surface: var(--bg-secondary, #f4f5f9);
   --m3-text: var(--text-primary, #202536);
@@ -90,6 +96,12 @@
 
 .module3-button.active {
   background: var(--m3-accent);
+  color: #0A0806;
+  border-color: var(--m3-accent);
+}
+
+[data-theme="light"] .module3-button.active {
+  color: #ffffff;
   color: #ffffff;
   border-color: var(--m3-accent);
 }
@@ -275,4 +287,16 @@
   .module3-container * {
     transition-duration: 0.01ms !important;
   }
+}
+
+/* X / O colours readable on both themes */
+.module3-cell.is-x { color: #8fa2ff; }
+.module3-cell.is-o { color: #ff9a85; }
+
+[data-theme="light"] .module3-cell.is-x { color: #5267d8; }
+[data-theme="light"] .module3-cell.is-o { color: #d65f49; }
+
+/* Light theme: white cards */
+[data-theme="light"] .module3-container {
+  --m3-card: #ffffff;
 }

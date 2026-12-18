@@ -5,6 +5,12 @@
   --m3-muted: var(--text-secondary);
   --m3-border: var(--border-color);
   --m3-accent: var(--accent-primary);
+  --m3-card: var(--bg-card, var(--card-bg, #ffffff));
+  --m3-surface: var(--bg-secondary, #f4f5f9);
+  --m3-text: var(--text-primary, #202536);
+  --m3-muted: var(--text-secondary, #667085);
+  --m3-border: var(--border-color, #dce2ea);
+  --m3-accent: var(--accent-primary, #6558d3);
 
   width: 100%;
   max-width: 1200px;
@@ -96,6 +102,8 @@
 
 [data-theme="light"] .module3-button.active {
   color: #ffffff;
+  color: #ffffff;
+  border-color: var(--m3-accent);
 }
 
 .module3-button:focus-visible,

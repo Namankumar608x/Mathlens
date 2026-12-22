@@ -6,4 +6,8 @@ export { default as Step3VectorMovement } from './steps/Step3VectorMovement.jsx'
 export { default as Step4RotationMatrix } from './steps/Step4RotationMatrix.jsx';
 export { default as Step5PocketDirections } from './steps/Step5PocketDirections.jsx';
 export { default as Step6DotProductAlignment } from './steps/Step6DotProductAlignment.jsx';
+export { default as Step7PocketEntry } from './steps/Step7PocketEntry.jsx';
+export { default as Module2Step1Reflection } from './steps/Module2Step1Reflection.jsx';
+export { default as Module2Step2BoundaryStrike } from './steps/Module2Step2BoundaryStrike.jsx';
+export { default as Module2Step3MultipleRebounds } from './steps/Module2Step3MultipleRebounds.jsx';
 export * from './math/carrom.js';

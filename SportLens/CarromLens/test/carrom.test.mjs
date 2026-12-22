@@ -13,7 +13,12 @@ import {
   computeRotatedTrajectory,
   getDirectionQuadrant,
   computeAllPocketDirections,
-  computePocketAlignments
+  computePocketAlignments,
+  computePocketEntryAnalysis,
+  computeBoundaryReflection,
+  computeSingleReboundTrajectory,
+  computeMultiReboundTrajectory,
+  multiplyMatrices2x2
 } from '../math/carrom.js';
 
 let passed = 0;
@@ -172,6 +177,39 @@ assert(
 const alignAtPocket = computePocketAlignments([0, 0], 45);
 const p3Align = alignAtPocket.pockets.find((p) => p.id === 'P3');
 assert(p3Align.isZeroDistance && p3Align.phiDeg === null && !alignAtPocket.bestPocketIds.includes('P3'), 'zero-distance pocket excluded cleanly in Step 6');
+
+// Step 7: Pocket entry projection & capture radius
+const entryHit = computePocketEntryAnalysis([4, 4], 45, 0.5);
+const p2Entry = entryHit.pockets.find((p) => p.id === 'P2');
+assert(p2Entry.canEnter && p2Entry.status === 'enters' && p2Entry.perpDistance < 1e-6, 'Step 7: [4,4] at 45 deg enters P2');
+const p3Behind = entryHit.pockets.find((p) => p.id === 'P3');
+assert(!p3Behind.canEnter && p3Behind.status === 'misses-behind', 'Step 7: P3 is behind coin at 45 deg (d.d_theta <= 0)');
+
+// Module 2, Step 1: Boundary reflections
+const refV = computeBoundaryReflection(36.87, 'vertical');
+assert(refV.reflectedVector[0] < 0 && refV.reflectedVector[1] > 0, 'Module 2 Step 1: vertical reflection flips x');
+const refH = computeBoundaryReflection(36.87, 'horizontal');
+assert(refH.reflectedVector[0] > 0 && refH.reflectedVector[1] < 0, 'Module 2 Step 1: horizontal reflection flips y');
+
+// Module 2, Step 2: PDF example C0=[4,3], d=[0.8, 0.6] -> t=7.5, B=[10,7.5], d'=[-0.8,0.6]
+const pdfAngle = Math.atan2(0.6, 0.8) * (180 / Math.PI);
+const singleHit = computeSingleReboundTrajectory([4, 3], pdfAngle);
+assertClose(singleHit.hit.t, 7.5, 'Module 2 Step 2: PDF example t = 7.5', 1e-3);
+assertClose(singleHit.hit.strikePoint[0], 10, 'Module 2 Step 2: PDF example B_x = 10', 1e-3);
+assertClose(singleHit.hit.strikePoint[1], 7.5, 'Module 2 Step 2: PDF example B_y = 7.5', 1e-3);
+assertClose(singleHit.hit.reflectedDir[0], -0.8, 'Module 2 Step 2: reflected dx = -0.8', 1e-3);
+assertClose(singleHit.hit.reflectedDir[1], 0.6, 'Module 2 Step 2: reflected dy = 0.6', 1e-3);
+
+// Module 2, Step 3: Multiple rebounds & corner collision
+const multi = computeMultiReboundTrajectory([4, 3], pdfAngle, 2);
+assert(multi.segments.length === 2, 'Module 2 Step 3: computes 2 rebound segments');
+assertClose(multi.finalCumulativeMatrix[0][0], -1, 'M_h M_v [0][0] = -1', 1e-6);
+assertClose(multi.finalCumulativeMatrix[1][1], -1, 'M_h M_v [1][1] = -1', 1e-6);
+
+const cornerHit = computeSingleReboundTrajectory([5, 5], 45);
+assert(cornerHit.hit.boundaryType === 'corner', 'Module 2 Step 3: [5,5] at 45 deg detects corner collision');
+const mhMv = multiplyMatrices2x2([[1, 0], [0, -1]], [[-1, 0], [0, 1]]);
+assert(mhMv[0][0] === -1 && mhMv[1][1] === -1, 'multiplyMatrices2x2 computes M_h * M_v = -I');
 
 console.log(`\nResults: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

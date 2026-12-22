@@ -6,6 +6,9 @@ import {
   RotateCw,
   Target,
   Sparkles,
+  Crosshair,
+  FlipHorizontal,
+  Repeat,
   ChevronLeft,
   ChevronRight,
   GraduationCap,
@@ -17,6 +20,10 @@ import Step3VectorMovement from './steps/Step3VectorMovement';
 import Step4RotationMatrix from './steps/Step4RotationMatrix';
 import Step5PocketDirections from './steps/Step5PocketDirections';
 import Step6DotProductAlignment from './steps/Step6DotProductAlignment';
+import Step7PocketEntry from './steps/Step7PocketEntry';
+import Module2Step1Reflection from './steps/Module2Step1Reflection';
+import Module2Step2BoundaryStrike from './steps/Module2Step2BoundaryStrike';
+import Module2Step3MultipleRebounds from './steps/Module2Step3MultipleRebounds';
 import './CarromLens.css';
 
 const CARROM_STEPS = [
@@ -79,6 +86,50 @@ const CARROM_STEPS = [
       'Pick a movement angle θ and use the dot product between the rotated direction d_θ and each pocket direction d̂ᵢ to find which pocket aligns best.',
     advancedSummary:
       'Evaluate cos φᵢ = d̂ᵢ · d_θ and φᵢ = cos⁻¹(d̂ᵢ · d_θ) across all pockets, highlighting the pocket(s) maximizing alignment d̂ᵢ · d_θ.'
+  },
+  {
+    id: 7,
+    module: 1,
+    shortTitle: '7. Pocket Entry Check',
+    title: 'Module 1, Step 7: Will the Coin Actually Enter the Pocket?',
+    icon: Crosshair,
+    basicSummary:
+      'Check if the coin is close enough to a pocket’s capture radius r along its forward path, or if it misses or sits behind the coin.',
+    advancedSummary:
+      'Decompose dᵢ into dᵢ∥ = (dᵢ · d_θ)d_θ and dᵢ⊥ = dᵢ − dᵢ∥; verify entry via hᵢ = ||dᵢ⊥||₂ ≤ r and forward projection dᵢ · d_θ > 0.'
+  },
+  {
+    id: 8,
+    module: 2,
+    shortTitle: 'M2.1 Boundary Reflection',
+    title: 'Module 2, Step 1: What Happens When the Coin Strikes a Boundary?',
+    icon: FlipHorizontal,
+    basicSummary:
+      'See how hitting a vertical or horizontal wall flips one component of the coin’s direction vector using a reflection matrix.',
+    advancedSummary:
+      'Apply vertical reflection M_v = [[-1, 0], [0, 1]] and horizontal reflection M_h = [[1, 0], [0, -1]] to compute d′ = M d_θ.'
+  },
+  {
+    id: 9,
+    module: 2,
+    shortTitle: 'M2.2 Strike Intersection',
+    title: 'Module 2, Step 2: Where Will the Coin Strike the Boundary?',
+    icon: Target,
+    basicSummary:
+      'Find the exact point B where the coin hits a wall first, then trace its reflected path after the bounce.',
+    advancedSummary:
+      'Solve parametric ray C(t) = C₀ + t d_θ for the smallest forward t > 0 hitting x=0,10 or y=0,10 to find B and C′(t) = B + t d′.'
+  },
+  {
+    id: 10,
+    module: 2,
+    shortTitle: 'M2.3 Multiple Rebounds',
+    title: 'Module 2, Step 3: Explore Multiple Rebounds',
+    icon: Repeat,
+    basicSummary:
+      'Watch the coin bounce across multiple walls and see how each bounce multiplies reflection matrices together.',
+    advancedSummary:
+      'Compute successive forward boundary intersections, apply M₁, M₂, …, Mₖ, and inspect cumulative matrix M_cum = Mₖ⋯M₁ (e.g. M_h M_v = −I).'
   }
 ];
 
@@ -235,6 +286,10 @@ export default function CarromLensModule({ level: controlledLevel, isAdvanced: p
         {lessonStep === 4 && <Step4RotationMatrix isAdvanced={isAdvanced} />}
         {lessonStep === 5 && <Step5PocketDirections isAdvanced={isAdvanced} />}
         {lessonStep === 6 && <Step6DotProductAlignment isAdvanced={isAdvanced} />}
+        {lessonStep === 7 && <Step7PocketEntry isAdvanced={isAdvanced} />}
+        {lessonStep === 8 && <Module2Step1Reflection isAdvanced={isAdvanced} />}
+        {lessonStep === 9 && <Module2Step2BoundaryStrike isAdvanced={isAdvanced} />}
+        {lessonStep === 10 && <Module2Step3MultipleRebounds isAdvanced={isAdvanced} />}
       </div>
 
       {/* Bottom Internal Lesson Step Navigation */}

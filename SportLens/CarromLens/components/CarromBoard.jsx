@@ -82,7 +82,11 @@ export default function CarromBoard({
   pocketAngleArcTarget = null,
   movementVector = null,
   movementAngleDeg = null,
-  alignmentArcs = null
+  alignmentArcs = null,
+  pocketCaptureRadius = null,
+  projectionTarget = null,
+  reboundSegments = null,
+  reflectionDemo = null
 }) {
   const svgRef = useRef(null);
   const [draggingTarget, setDraggingTarget] = useState(null); // 'coin' | 'striker' | null
@@ -844,6 +848,134 @@ export default function CarromBoard({
                 </text>
               </g>
             ))}
+          </g>
+        )}
+
+        {/* Step 7: Effective pocket capture radius circles & perpendicular distance visualization */}
+        {typeof pocketCaptureRadius === 'number' && pocketCaptureRadius > 0 && (
+          <g className="carrom-capture-radii">
+            {CARROM_POCKETS.map((p) => (
+              <circle
+                key={`cap-${p.id}`}
+                cx={toSvgX(p.position[0])}
+                cy={toSvgY(p.position[1])}
+                r={(pocketCaptureRadius / BOARD_SIZE) * BOARD_PX}
+                className={`carrom-capture-circle ${
+                  highlightedPocketIds.includes(p.id) ? 'active' : ''
+                }`}
+              />
+            ))}
+          </g>
+        )}
+
+        {projectionTarget && (
+          <g className="carrom-projection-layer">
+            <line
+              x1={toSvgX(projectionTarget.closestPointOnRay[0])}
+              y1={toSvgY(projectionTarget.closestPointOnRay[1])}
+              x2={toSvgX(projectionTarget.pocketPos[0])}
+              y2={toSvgY(projectionTarget.pocketPos[1])}
+              className={`carrom-perp-line ${projectionTarget.canEnter ? 'enters' : 'misses'}`}
+            />
+            <circle
+              cx={toSvgX(projectionTarget.closestPointOnRay[0])}
+              cy={toSvgY(projectionTarget.closestPointOnRay[1])}
+              r={4.2}
+              className="carrom-proj-dot"
+            />
+            <text
+              x={(toSvgX(projectionTarget.closestPointOnRay[0]) + toSvgX(projectionTarget.pocketPos[0])) / 2 + 6}
+              y={(toSvgY(projectionTarget.closestPointOnRay[1]) + toSvgY(projectionTarget.pocketPos[1])) / 2 - 4}
+              className={`carrom-angle-label ${projectionTarget.canEnter ? 'primary' : 'step'}`}
+            >
+              {projectionTarget.label}
+            </text>
+          </g>
+        )}
+
+        {/* Module 2, Step 1: Boundary reflection diagram */}
+        {reflectionDemo && (
+          <g className="carrom-reflection-demo">
+            {reflectionDemo.boundaryType === 'vertical' ? (
+              <line
+                x1={toSvgX(reflectionDemo.strikePoint[0])}
+                y1={BOARD_TOP}
+                x2={toSvgX(reflectionDemo.strikePoint[0])}
+                y2={BOARD_BOTTOM}
+                className="carrom-boundary-highlight"
+              />
+            ) : (
+              <line
+                x1={BOARD_LEFT}
+                y1={toSvgY(reflectionDemo.strikePoint[1])}
+                x2={BOARD_RIGHT}
+                y2={toSvgY(reflectionDemo.strikePoint[1])}
+                className="carrom-boundary-highlight"
+              />
+            )}
+            <line
+              x1={toSvgX(coinPos[0])}
+              y1={toSvgY(coinPos[1])}
+              x2={toSvgX(reflectionDemo.strikePoint[0])}
+              y2={toSvgY(reflectionDemo.strikePoint[1])}
+              className="carrom-direction-arrow"
+              markerEnd={`url(#arrow-dir-${uid})`}
+            />
+            <line
+              x1={toSvgX(reflectionDemo.strikePoint[0])}
+              y1={toSvgY(reflectionDemo.strikePoint[1])}
+              x2={toSvgX(reflectionDemo.reflectedEnd[0])}
+              y2={toSvgY(reflectionDemo.reflectedEnd[1])}
+              className="carrom-pocket-ray-solid"
+              markerEnd={`url(#arrow-unit-${uid})`}
+            />
+            <circle
+              cx={toSvgX(reflectionDemo.strikePoint[0])}
+              cy={toSvgY(reflectionDemo.strikePoint[1])}
+              r={5.5}
+              className="carrom-strike-dot"
+            />
+          </g>
+        )}
+
+        {/* Module 2, Steps 2 & 3: Rebound trajectory segments */}
+        {reboundSegments && reboundSegments.length > 0 && (
+          <g className="carrom-rebound-segments">
+            {reboundSegments.map((seg, idx) => {
+              const colors = ['#3B82F6', '#10B981', '#F59E0B', '#A855F7', '#EC4899', '#14B8A6'];
+              const color = seg.color || colors[idx % colors.length];
+              const x1 = toSvgX(seg.from[0]);
+              const y1 = toSvgY(seg.from[1]);
+              const x2 = toSvgX(seg.to[0]);
+              const y2 = toSvgY(seg.to[1]);
+              return (
+                <g key={`reb-${idx}`}>
+                  <line
+                    x1={x1}
+                    y1={y1}
+                    x2={x2}
+                    y2={y2}
+                    stroke={color}
+                    strokeWidth={2.5}
+                    strokeDasharray={seg.dashed ? '6 4' : undefined}
+                    markerEnd={`url(#arrow-dir-${uid})`}
+                  />
+                  {seg.strikeLabel && (
+                    <>
+                      <circle cx={x2} cy={y2} r={4.8} fill={color} stroke="#FFFFFF" strokeWidth={1.5} />
+                      <text
+                        x={seg.to[0] >= 8.5 ? x2 - 10 : x2 + 10}
+                        y={seg.to[1] >= 9.0 ? y2 + 16 : y2 - 8}
+                        textAnchor={seg.to[0] >= 8.5 ? 'end' : 'start'}
+                        className="carrom-angle-label"
+                      >
+                        {seg.strikeLabel}
+                      </text>
+                    </>
+                  )}
+                </g>
+              );
+            })}
           </g>
         )}
 

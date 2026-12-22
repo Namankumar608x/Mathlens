@@ -315,6 +315,32 @@ console.log('\nTest Group 5: Contact Channels & Email Directory');
   );
 }
 
+// 6. GPSLens Deep-Link Allowlist Regression Check
+console.log('\nTest Group 6: GPSLens Deep-Link Routing');
+{
+  const appCode = fs.readFileSync('src/App.jsx', 'utf8');
+  const match = appCode.match(/const validGpsLabs = \[([\s\S]*?)\];/);
+  assert(match !== null, 'validGpsLabs allowlist exists in src/App.jsx');
+  const allowlist = match ? match[1] : '';
+  const expectedLabs = [
+    'gps-position-vectors',
+    'gps-signal-time',
+    'gps-single-satellite',
+    'gps-trilateration',
+    'gps-geometry-stability',
+    'gps-3d-spheres',
+    'gps-clock-bias',
+    'gps-least-squares'
+  ];
+  for (const id of expectedLabs) {
+    assert(allowlist.includes(`'${id}'`), `validGpsLabs includes '${id}'`);
+  }
+  assert(
+    appCode.includes("lab: validGpsLabs.includes(labParam) ? labParam : 'gps-position-vectors'"),
+    'Invalid GPS lab IDs safely fall back to gps-position-vectors'
+  );
+}
+
 console.log('\n====================================================');
 console.log(`Results: ${passedTests} / ${totalTests} tests passed (${failedTests} failed)`);
 console.log('====================================================\n');

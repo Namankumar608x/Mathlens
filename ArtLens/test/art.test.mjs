@@ -158,7 +158,7 @@ console.log('ArtLens Verification Suite:');
   const latex = formatCoordinateMatrixLatex([[0, 0]], 'A');
   assert(latex.includes('0') && latex.includes('\\mathbb{R}^{2 \\times 1}'), 'LaTeX matrix formats 2 x 1 vector');
 
-  assert(ART_FEATURES.length === 11 && ART_VISIBLE_FEATURES.length === 11, 'Art 01 through Art 11 registered and visible');
+  assert(ART_FEATURES.length === 12 && ART_VISIBLE_FEATURES.length === 12, 'Art 01 through Art 12 registered and visible');
   assert(
     ART_CATEGORIES.length === 3 &&
       ART_VISIBLE_CATEGORIES.length === 3 &&
@@ -167,7 +167,7 @@ console.log('ArtLens Verification Suite:');
   );
   assert(
     ART_FEATURES.every((f) => f.lens === 'art' && Boolean(f.labId) && Boolean(f.slug) && Boolean(f.summary) && !f.hidden),
-    'All Art 01-11 modules declare lens: art, metadata, and remain visible'
+    'All Art 01-12 modules declare lens: art, metadata, and remain visible'
   );
   assert(ART_DOCUMENTATION['basic-shapes'] !== undefined, 'Art 01 documentation exists');
   assert(ART_DOCUMENTATION['shape-addition'] !== undefined, 'Art 02 documentation exists');
@@ -179,7 +179,8 @@ console.log('ArtLens Verification Suite:');
   assert(ART_DOCUMENTATION['custom-shape'] !== undefined, 'Art 08 documentation exists');
   assert(ART_DOCUMENTATION['custom-fractal'] !== undefined, 'Art 09 documentation exists');
   assert(ART_DOCUMENTATION['christmas-tree'] !== undefined, 'Art 10 documentation exists');
-  assert(ART_DOCUMENTATION['logo-lens'] !== undefined, 'Art 11 (LOGO Lens) documentation exists');
+  assert(ART_DOCUMENTATION['logo-lens'] !== undefined, 'Art 11 (LOGO Lens I) documentation exists');
+  assert(ART_DOCUMENTATION['logo-studio'] !== undefined, 'Art 12 (LOGO Lens II) documentation exists');
 
   // Module 2: Superposition & Grid Matrix Addition
   const circleMat = rasterizeShapeToGrid({ type: 'circle', x: 0, y: 0, size: 3 }, 15);

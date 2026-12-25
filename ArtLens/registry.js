@@ -318,22 +318,45 @@ export const ART_FEATURES = [
     labId: 'logo-lens',
     code: 'Art 11',
     slug: 'logo-lens',
-    title: 'LOGO Lens: Typography, Symbols & Visual Identity',
-    shortTitle: 'LOGO Lens',
+    title: 'LOGO Lens I: Matrix Typography & Letter Transforms',
+    shortTitle: 'LOGO Lens I',
     category: 'art-logo-lens',
     categoryLabel: 'ArtLens • LOGO Lens',
     iconName: 'Compass',
-    formula: 'X\' = R(\\theta)\\,H\\,M\\,S\\,X, \\quad M_{\\text{logo}} = [L_1 \\; M_y L_1 + t\\mathbf{1}^T]',
-    rawFormula: 'X\' = R(\\theta)\\,H\\,M\\,S\\,X, \\quad M_{\\text{logo}} = \\begin{bmatrix} L_1 & M_y L_1 + t\\mathbf{1}^T \\end{bmatrix}',
+    formula: 'X\' = R(\\theta)\\,H\\,M\\,S\\,X, \\quad M_{\\text{logo}} = [L_1 \\; M_y L_1]',
+    rawFormula: 'X\' = R(\\theta)\\,H\\,M\\,S\\,X, \\quad M_{\\text{logo}} = \\begin{bmatrix} L_1 & M_y L_1 \\end{bmatrix}',
     summary:
-      'Complete 8-module LOGO Lens suite: represent A–Z letters & numbers 0–9 as matrices, build bold/custom fonts, test transforms & shadows, subtract negative-space masks, decode Olympic rings, and design custom logos.',
+      'Encode all 26 letters and bold polygonal E as 2 × n matrices, edit custom fonts interactively, test transformation commutativity, and mirror letters into symmetric logos.',
     concepts: [
-      '2 × n Letter & Number Matrices + Custom Bold Fonts',
-      'Rotation Repetition, Shadows (HSA + t1ᵀ) & Monograms',
-      'Negative-Space Binary Matrix Subtraction (M_A − M_heart)',
-      'Olympic Ring Concatenation & 3-Panel Custom Logo Studio'
+      '2 × n Letter Coordinate Matrices & Stroke Connectivity',
+      'Interactive Custom Font Editing & Bold Thickness t',
+      '2D Transform Composition & Commutativity Exploration',
+      'Mirror-Symmetric Letter & Monogram Concatenation'
     ],
     keywords: ['art', 'artlens', 'logo', 'typography', 'letter', 'font', 'bold', 'reflection', 'commutativity', 'monogram']
+  },
+  {
+    id: 'logo-studio',
+    lens: 'art',
+    labId: 'logo-studio',
+    code: 'Art 12',
+    slug: 'logo-studio',
+    title: 'LOGO Lens II: Monograms, Numbers, Symbols & Studio',
+    shortTitle: 'LOGO Lens II',
+    category: 'art-logo-lens',
+    categoryLabel: 'ArtLens • LOGO Lens',
+    iconName: 'Sparkles',
+    formula: 'M_{\\text{neg}} = M_A - M_{\\text{heart}}, \\quad M_{\\text{Olympic}} = [C_1 \\; C_2 \\; C_3 \\; C_4 \\; C_5]',
+    rawFormula: 'M_{\\text{neg}} = M_A - M_{\\text{heart}}, \\quad M_{\\text{Olympic}} = \\begin{bmatrix} C_1 & C_2 & C_3 & C_4 & C_5 \\end{bmatrix}',
+    summary:
+      'Build translated/rotated/shadowed letter monograms (Chanel C, tilted E, A+V), digit symmetries (0–9, 6↔9, 8→∞, 2↔5, F1), symbol logos, negative space masks, Olympic rings & custom studio.',
+    concepts: [
+      'Shadows (HSA + t1ᵀ), Extrusions & Monogram Composition',
+      'Numeric Matrices (0–9) & Alphanumeric F1 / 3M Shear Logos',
+      'Binary Negative-Space Subtraction (M_A − M_heart)',
+      'Olympic 5-Ring Decoding & 3-Panel Logo Design Studio'
+    ],
+    keywords: ['art', 'artlens', 'logo', 'studio', 'monogram', 'chanel', 'numbers', 'f1', 'negative', 'space', 'olympic', 'symbol']
   }
 ];
 

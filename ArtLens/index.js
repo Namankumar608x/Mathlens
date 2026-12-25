@@ -11,7 +11,8 @@ export {
   CUSTOM_SHAPE_DOCUMENTATION,
   CUSTOM_FRACTAL_DOCUMENTATION,
   CHRISTMAS_TREE_DOCUMENTATION,
-  LOGO_LENS_DOCUMENTATION
+  LOGO_LENS_DOCUMENTATION,
+  LOGO_STUDIO_DOCUMENTATION
 } from './documentation.js';
 export { ArtLabView } from './ArtLabView.jsx';
 export { default as Module1BasicShapes } from './labs/Module1BasicShapes.jsx';
@@ -25,3 +26,4 @@ export { default as Module8CustomShape } from './labs/Module8CustomShape.jsx';
 export { default as Module9CustomFractal } from './labs/Module9CustomFractal.jsx';
 export { default as Module10ChristmasTree } from './labs/Module10ChristmasTree.jsx';
 export { default as Module11LogoLens } from './labs/Module11LogoLens.jsx';
+export { default as Module12LogoStudio } from './labs/Module12LogoStudio.jsx';

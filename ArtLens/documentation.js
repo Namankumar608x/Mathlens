@@ -1277,6 +1277,88 @@ export const LOGO_LENS_DOCUMENTATION = {
   ]
 };
 
+export const LOGO_STUDIO_DOCUMENTATION = {
+  title: 'Art 12 — LOGO Lens II: Monograms, Numbers, Symbols & Custom Studio',
+  oneLiner: 'Compose translated mirrors, shadows, monogram arcs, digits 0 to 9, geometric symbols, negative space subtraction, Olympic rings, and layered custom logos.',
+  formula: 'M_{\\text{neg}} = M_A - M_{\\text{heart}}, \\quad M_{\\text{Olympic}} = \\begin{bmatrix} C_1 & C_2 & C_3 & C_4 & C_5 \\end{bmatrix}',
+  whatIsThis:
+    'LOGO Lens II extends matrix typography into complete brand mark engineering: translated mirror copies ($A_2 = M_y A + t\\mathbf{1}^T$), rotational repetition, drop/perspective/3D shadows ($HSA + t\\mathbf{1}^T$), Chanel-inspired $C$ and tilted-$E$ monograms, digits $0\\text{--}9$ ($N_7$, $6 \\leftrightarrow 9$, $8 \\to \\infty$, $2 \\leftrightarrow 5$, $F1$), 8 symbol primitives, binary negative space masks, Olympic 5-ring concatenation, and a 3-panel custom logo studio.',
+  whyNeedIt:
+    'Real logos combine multiple affine transforms, Boolean negative space masks, and horizontal block concatenation across typography and geometry.',
+  subsections: [
+    {
+      title: '1. Shadows, Rotational Repetition & Monograms',
+      content:
+        'Matrix offsets generate drop shadows ($A + t\\mathbf{1}^T$), perspective shadows ($HSA + t\\mathbf{1}^T$), 3D extrusions, and stylized monograms combining circular arcs ($45^\\circ \\le \\theta \\le 315^\\circ$) or tilted-sheared letters.',
+      points: [
+        'Rotation repetition preserves $n$ copies spaced by $2\\pi k / n$.',
+        'Dual-letter monograms concatenate $L = [A\' \\mid V\']$ with independent transform pipelines.'
+      ],
+      formula: 'A_2 = M_y A + t\\mathbf{1}^T, \\quad A_{\\text{shadow}} = H S A + t\\mathbf{1}^T'
+    },
+    {
+      title: '2. Numbers 0 to 9 & F1 Alphanumeric Shear',
+      content:
+        'Geometric digit matrices uncover $R(180^\\circ) N_6 = N_9$, vertical mirror $M_y N_2 = N_5$, and $S_x R(90^\\circ) N_8 \\to \\infty$, while horizontal shear $H_x$ builds F1-inspired letter-number logos.',
+      points: [
+        'Digit $7$ uses the exact 3-column matrix $N_7 = [[1,4,1],[5,5,0]]$.',
+        'Combine any two digits (such as $2$ and $5$) or letter-number pair with shared or dual colors.'
+      ],
+      formula: 'H_x = \\begin{bmatrix} 1 & k \\\\ 0 & 1 \\end{bmatrix}, \\quad F\' = H_x F, \\; N_1\' = H_x N_1'
+    },
+    {
+      title: '3. Negative Space, Olympic Rings & 3-Panel Studio',
+      content:
+        'Binary matrix subtraction cuts hidden hearts out of thick letters ($M_A - M_{\\text{heart}}$), 5 circle translations reconstruct the Olympic logo, and the 3-panel Studio layers letters, digits, and shapes freely.',
+      points: [
+        'Olympic rings concatenate 5 translated copies of circle matrix $C(r)$ into $M = [C_1 \\mid \\dots \\mid C_5]$.',
+        'Studio supports Letter-Based, Monogram, Geometrical, Symbol-Based, and Letters + Symbols presets.'
+      ],
+      formula: 'M_{\\text{neg}} = M_A - M_{\\text{mask}}, \\quad C_i = C + T_i'
+    }
+  ],
+  howItWorks: [
+    { step: 1, title: 'Craft Letter Monograms & Shadows', description: 'Explore translated reflections, radial copies, perspective shadows, Chanel $C$, tilted $E$, and dual $A+V$.' },
+    { step: 2, title: 'Transform Numbers 0 to 9', description: 'Discover $6 \\to 9$, $8 \\to \\infty$, $2 \\to 5$ symmetries and assemble $25$ or sheared $F1$ logos.' },
+    { step: 3, title: 'Build Symbol & Negative Space Marks', description: 'Generate scaled/rotated symbol logos and subtract binary heart masks from thick letter $A$.' },
+    { step: 4, title: 'Decode Olympic Rings & Design', description: 'Inspect the 5 Olympic ring translations and compose multi-layer emblems in the 3-panel studio.' }
+  ],
+  symbols: [
+    { symbol: 'T = t\\mathbf{1}^T', name: 'Rank-1 Translation Block', meaning: 'Repeats shift vector $t = [t_x, t_y]^T$ across all $n$ columns of a glyph matrix.' },
+    { symbol: 'N_7', name: 'Digit 7 Coordinate Matrix', meaning: 'Three-column coordinate matrix $[[1, 4, 1], [5, 5, 0]]$ representing numeral $7$.' },
+    { symbol: 'M_A - M_{\\text{heart}}', name: 'Negative Space Subtraction', meaning: 'Element-wise binary subtraction punching a heart silhouette out of thick letter $A$.' }
+  ],
+  additionalFormulas: [
+    { label: 'Uniform Row Repetition', formula: 'A_k = R\\!\\left(\\frac{2\\pi k}{n}\\right) A', desc: 'Produces $n$-fold rotational brand emblems.' },
+    { label: 'Scaled Symbol Sequence', formula: 'A_k = S_k A + t_k\\mathbf{1}^T', desc: 'Progressive scaling and linear spacing for circle, bar, and peak motifs.' }
+  ],
+  workedExample: {
+    title: 'Olympic 5-Ring Concatenation and Digit 6 Symmetry',
+    input: 'Combine 5 circle matrices $C_i = C + T_i$ or rotate $N_6$ around $(2.5, 2.5)$ by $180^\\circ$:',
+    matrixDisplay: [
+      [1, 4, 1],
+      [5, 5, 0]
+    ],
+    calculation:
+      'Rotating N_6 by 180 deg maps every vertex cleanly onto geometric digit N_9\n' +
+      'Reflecting N_2 vertically across x = 2.5 yields geometric digit N_5\n' +
+      'Olympic concatenation across 36 samples per ring holds 5 * 36 = 180 columns',
+    output: 'Both typographic and iconic brand marks reduce cleanly to composed linear algebra matrices.'
+  },
+  observations: [
+    'Subtracting binary matrices turns hidden counters such as hearts inside bold letters into exact algebraic operations.',
+    'Horizontal shearing with $H_x$ immediately unifies letter-number combinations such as $F$ and $1$ into kinetic wordmarks.'
+  ],
+  applications: [
+    { name: 'Brand Identity Prototyping', desc: 'Explores mirror symmetry, radial badges, negative space, and kinetic slant mathematically before vector refinement.' },
+    { name: 'Mask-Based Icon Rendering', desc: 'Subtracts foreground cutout bitmaps from base silhouettes via pixel matrix arithmetic.' }
+  ],
+  keyTakeaways: [
+    'Complex logos emerge cleanly by composing small libraries of primitives through translation, rotation, shear, and binary masking.',
+    'Concatenation retains independent visual identity for every component glyph or ring.'
+  ]
+};
+
 export const ART_DOCUMENTATION = {
   'basic-shapes': BASIC_SHAPES_DOCUMENTATION,
   'shape-addition': SHAPE_ADDITION_DOCUMENTATION,
@@ -1289,5 +1371,6 @@ export const ART_DOCUMENTATION = {
   'custom-shape': CUSTOM_SHAPE_DOCUMENTATION,
   'custom-fractal': CUSTOM_FRACTAL_DOCUMENTATION,
   'christmas-tree': CHRISTMAS_TREE_DOCUMENTATION,
-  'logo-lens': LOGO_LENS_DOCUMENTATION
+  'logo-lens': LOGO_LENS_DOCUMENTATION,
+  'logo-studio': LOGO_STUDIO_DOCUMENTATION
 };

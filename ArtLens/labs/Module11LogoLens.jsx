@@ -28,23 +28,15 @@ import {
   checkCentredReflectionSymmetry,
   buildReflectedLogo
 } from '../math/logoLens.js';
-import LogoModule3View from './logo/LogoModule3View.jsx';
-import LogoModule4NumbersView from './logo/LogoModule4NumbersView.jsx';
-import LogoModule5678View from './logo/LogoModule5678View.jsx';
 
 const SVG_SIZE = 500;
 const PAD = 42;
 const PLOT = SVG_SIZE - PAD * 2;
 
 const MODULE_TABS = [
-  { id: 1, pill: 'M1 · Letters A–Z', title: 'Module 1: Can We Represent Every Letter Using a Matrix?' },
-  { id: 2, pill: 'M2 · Transforms', title: 'Module 2: Transforming Letters into Artistic Designs' },
-  { id: 3, pill: 'M3 · Letter Logos', title: 'Module 3: From Letters to Letter-Based Logos' },
-  { id: 4, pill: 'M4 · Numbers & F1', title: 'Module 4: From Numbers (0–9) to Creative Logos' },
-  { id: 5, pill: 'M5 · Symbols', title: 'Module 5: From Geometrical Shapes to Symbol-Based Logos' },
-  { id: 6, pill: 'M6 · Negative Space', title: 'Module 6: The Art of Negative Space in Logo Design' },
-  { id: 7, pill: 'M7 · Olympic Decode', title: 'Module 7: Decoding Famous Logos — Olympic Rings' },
-  { id: 8, pill: 'M8 · Logo Studio', title: 'Module 8: Design Your Own Logo Studio' }
+  { id: 1, pill: 'Module 1 · Letter Matrices', title: 'Module 1: Can We Represent Every Letter Using a Matrix?' },
+  { id: 2, pill: 'Module 2 · Artistic Transforms', title: 'Module 2: Transforming Letters into Artistic Designs' },
+  { id: 3, pill: 'Module 3 · Reflected Logos', title: 'Module 3: From Letters to Letter-Based Logos' }
 ];
 
 const M1_STEPS = [
@@ -378,27 +370,18 @@ export default function Module11LogoLens({ level: propLevel }) {
         <div className="art-header-top">
           <div>
             <span className="art-badge">Art 11 · LOGO Lens</span>
-            <h1 className="art-header-title">LOGO Lens — Typography, Symbols & Visual Identity</h1>
+            <h1 className="art-header-title">LOGO Lens — Typography, Fonts & Reflected Logo Design</h1>
             <p className="art-header-desc">
-              Explore all 8 LOGO Lens modules: encode A–Z letters & numbers 0–9 as matrices, build custom & bold
-              fonts, test transforms & commutativity, craft shadow/monogram logos, subtract negative-space masks, decode
-              the Olympic rings, and design your own custom emblems.
+              Explore the mathematics behind visual identity: encode every letter A–Z as a{' '}
+              <code>2 × n</code> coordinate matrix with stroke connectivity, design custom and bold fonts, test
+              geometric transformations & commutativity, and mirror letters into symmetric logos.
             </p>
           </div>
-          {activeModule >= 3 && (
-            <button
-              type="button"
-              className={`art-btn ${showGrid ? 'primary' : ''}`}
-              onClick={() => setShowGrid((g) => !g)}
-            >
-              {showGrid ? 'Grid: ON' : 'Grid: OFF'}
-            </button>
-          )}
         </div>
 
-        {/* 8 PDF Modules Switcher */}
+        {/* 3 PDF Modules Switcher */}
         <div className="art2-step-nav-controls" style={{ marginTop: '14px' }}>
-          <div className="art-shape-tabs" role="tablist" aria-label="LOGO Lens Modules" style={{ flexWrap: 'wrap' }}>
+          <div className="art-shape-tabs" role="tablist" aria-label="LOGO Lens Modules">
             {MODULE_TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -445,31 +428,26 @@ export default function Module11LogoLens({ level: propLevel }) {
           </div>
         )}
 
-        {/* Banner for Modules 1 & 2 (Modules 3-8 render their own module banners cleanly) */}
-        {activeModule <= 2 && (
-          <div className="art2-step-banner">
-            <div className="art2-step-title">{MODULE_TABS[activeModule - 1].title}</div>
-            <p className="art-header-desc" style={{ margin: '4px 0 0' }}>
-              {activeModule === 1 && M1_STEPS[m1Step - 1].desc}
-              {activeModule === 2 && M2_STEPS[m2Step - 1].desc}
-            </p>
-            {level === 'advanced' && (
-              <div style={{ marginTop: '6px', fontSize: '0.8rem', color: 'var(--art-text-muted)' }}>
-                <strong>Formal Representation:</strong> Point set <code>X ∈ ℝ²ˣⁿ</code> paired with polyline edge list{' '}
-                <code>E</code>; affine/linear typography transforms map columns as <code>X&apos; = T X + t</code>.
-              </div>
-            )}
-          </div>
-        )}
+        {/* Active Banner */}
+        <div className="art2-step-banner">
+          <div className="art2-step-title">{MODULE_TABS[activeModule - 1].title}</div>
+          <p className="art-header-desc" style={{ margin: '4px 0 0' }}>
+            {activeModule === 1 && M1_STEPS[m1Step - 1].desc}
+            {activeModule === 2 && M2_STEPS[m2Step - 1].desc}
+            {activeModule === 3 &&
+              'Objective: Transform and mirror a letter with M_y or M_x, retain both copies, and vary the separation distance to craft logo marks.'}
+          </p>
+          {level === 'advanced' && (
+            <div style={{ marginTop: '6px', fontSize: '0.8rem', color: 'var(--art-text-muted)' }}>
+              <strong>Formal Representation:</strong> Point set <code>X ∈ ℝ²ˣⁿ</code> paired with polyline edge list{' '}
+              <code>E</code>; affine/linear typography transforms map columns as <code>X&apos; = T X + t</code>.
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Delegate Modules 3-8 to specialized views */}
-      {activeModule === 3 && <LogoModule3View showGrid={showGrid} />}
-      {activeModule === 4 && <LogoModule4NumbersView showGrid={showGrid} />}
-      {activeModule >= 5 && <LogoModule5678View activeModule={activeModule} showGrid={showGrid} />}
-
-      {/* Main Split Workbench (Modules 1 & 2) */}
-      {activeModule <= 2 && <div className="art-workbench-grid">
+      {/* Main Split Workbench */}
+      <div className="art-workbench-grid">
         {/* Left: Interactive Coordinate Grid Plot */}
         <div className="art-card">
           <div className="art-card-header">
@@ -1420,7 +1398,7 @@ export default function Module11LogoLens({ level: propLevel }) {
             </>
           )}
         </div>
-      </div>}
+      </div>
     </div>
   );
 }

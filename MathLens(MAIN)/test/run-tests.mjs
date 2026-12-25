@@ -330,7 +330,8 @@ console.log('\nTest Group 6: GPSLens Deep-Link Routing');
     'gps-geometry-stability',
     'gps-3d-spheres',
     'gps-clock-bias',
-    'gps-least-squares'
+    'gps-least-squares',
+    'gps-linear-least-squares'
   ];
   for (const id of expectedLabs) {
     assert(allowlist.includes(`'${id}'`), `validGpsLabs includes '${id}'`);

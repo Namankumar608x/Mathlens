@@ -318,20 +318,20 @@ export const ART_FEATURES = [
     labId: 'logo-lens',
     code: 'Art 11',
     slug: 'logo-lens',
-    title: 'LOGO Lens: Typography & Visual Design',
+    title: 'LOGO Lens: Typography, Symbols & Visual Identity',
     shortTitle: 'LOGO Lens',
     category: 'art-logo-lens',
     categoryLabel: 'ArtLens • LOGO Lens',
     iconName: 'Compass',
-    formula: 'X\' = R(\\theta)\\,H\\,M\\,S\\,X, \\quad M_{\\text{logo}} = [L_1 \\; M_y L_1]',
-    rawFormula: 'X\' = R(\\theta)\\,H\\,M\\,S\\,X, \\quad M_{\\text{logo}} = \\begin{bmatrix} L_1 & M_y L_1 \\end{bmatrix}',
+    formula: 'X\' = R(\\theta)\\,H\\,M\\,S\\,X, \\quad M_{\\text{logo}} = [L_1 \\; M_y L_1 + t\\mathbf{1}^T]',
+    rawFormula: 'X\' = R(\\theta)\\,H\\,M\\,S\\,X, \\quad M_{\\text{logo}} = \\begin{bmatrix} L_1 & M_y L_1 + t\\mathbf{1}^T \\end{bmatrix}',
     summary:
-      'Encode all 26 letters and bold polygonal typography as 2 × n matrices, test scaling/rotation/reflection/shearing commutativity, and design reflected letter logos.',
+      'Complete 8-module LOGO Lens suite: represent A–Z letters & numbers 0–9 as matrices, build bold/custom fonts, test transforms & shadows, subtract negative-space masks, decode Olympic rings, and design custom logos.',
     concepts: [
-      '2 × n Letter Coordinate Matrices & Stroke Connectivity',
-      'Interactive Custom Font Editing & Bold Thickness t',
-      '2D Transform Composition & Commutativity Exploration',
-      'Mirror-Symmetric Monogram & Logo Concatenation'
+      '2 × n Letter & Number Matrices + Custom Bold Fonts',
+      'Rotation Repetition, Shadows (HSA + t1ᵀ) & Monograms',
+      'Negative-Space Binary Matrix Subtraction (M_A − M_heart)',
+      'Olympic Ring Concatenation & 3-Panel Custom Logo Studio'
     ],
     keywords: ['art', 'artlens', 'logo', 'typography', 'letter', 'font', 'bold', 'reflection', 'commutativity', 'monogram']
   }

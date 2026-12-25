@@ -1215,14 +1215,24 @@ export const LOGO_LENS_DOCUMENTATION = {
       formula: 'S R(\\theta) \\neq R(\\theta) S \\quad (s_x \\neq s_y), \\qquad |\\det(T)| = 1 \\implies \\text{Area Preserved}'
     },
     {
-      title: '3. Reflected Letter-Based Logos',
+      title: '3. Reflected, Shadowed & Monogram Logos (Module 3)',
       content:
-        'Combining an offset original glyph $L_1$ with its reflected mirror $M_y L_1$ or $M_x L_1$ builds balanced monograms while varying mirror separation distance $d$.',
+        'Combining offset mirrors ($M_y A + t\\mathbf{1}^T$), rotational repetition $A_k = R(2\\pi k/n)A$, perspective shadows $H S A + t\\mathbf{1}^T$, 3D extrusions, and monograms like Chanel $C$ or tilted $E$ produces complete brand marks.',
       points: [
         'Origin-centred letters A, H, M, T, U, V, W, X, Y stay invariant under $M_y$.',
-        'Concatenating reflected copies gives one unified logo matrix $M_{\\text{logo}}$.'
+        'Concatenation $L = [A_1 \\mid A_2]$ preserves independent stroke geometry for both glyphs.'
       ],
-      formula: 'M_{\\text{logo}} = \\begin{bmatrix} L_1 & M_y L_1 \\end{bmatrix}'
+      formula: 'A_2 = M_y A + t\\mathbf{1}^T, \\qquad A_{\\text{shadow}} = H S A + t\\mathbf{1}^T'
+    },
+    {
+      title: '4. Numeric Logos, Symbols & Negative Space (Modules 4–8)',
+      content:
+        'Digits 0–9 uncover geometric symmetries ($R(180^\\circ)N_6 = N_9$, $M_y N_2 = N_5$, $S_x R(90^\\circ)N_8 \\to \\infty$), F1-inspired letter-number shear pairs ($H_x F, H_x N_1$), binary negative space subtraction ($M_A - M_{\\text{heart}}$), and 5-ring Olympic circle concatenation.',
+      points: [
+        '8 symbol primitives (Circle through Star) power scaled progression and rotational symmetry emblems.',
+        'Custom 3-panel Studio lets learners compose up to 3 layered transforms into $M_{\\text{studio}}$.'
+      ],
+      formula: 'M_{\\text{neg}} = M_A - M_{\\text{heart}}, \\qquad M_{\\text{Olympic}} = \\begin{bmatrix} C_1 & C_2 & C_3 & C_4 & C_5 \\end{bmatrix}'
     }
   ],
   howItWorks: [

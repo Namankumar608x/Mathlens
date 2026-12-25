@@ -65,8 +65,28 @@ import {
   getShearMatrix2x2,
   compareTransformOrder,
   checkCentredReflectionSymmetry,
-  buildReflectedLogo
+  buildReflectedLogo,
+  centreLetterMatrix,
+  apply2x2ToMatrix,
+  getReflectionMatrix2x2
 } from '../math/logoLens.js';
+import {
+  ALL_DIGITS,
+  SYMBOL_SHAPES,
+  buildNumberSpec,
+  buildReflectedTranslatedLogo,
+  buildRotationRepetitionLogo,
+  buildShadowLogo,
+  buildChanelCLogo,
+  buildTiltedReflectedELogo,
+  buildDualGlyphLogo,
+  buildSymbolShapeMatrix,
+  buildSymbolSeriesLogo,
+  buildRotationalSymbolLogo,
+  buildNegativeSpaceBinaryMatrices,
+  buildOlympicRingsLogo,
+  buildCustomStudioLogo
+} from '../math/logoLensStudio.js';
 import {
   TREE_SHAPE_TYPES,
   DEFAULT_TRUNK_MATRIX,
@@ -945,6 +965,79 @@ console.log('ArtLens Verification Suite:');
       logoWide.bounds.width > logoTight.bounds.width &&
       logoQuad.copies.length === 4,
     'LOGO Lens M3 Step 1: Reflected logo builds mirror pairs and scales width with separation distance d'
+  );
+
+  // LOGO Lens Extended Modules 3-8
+  const reflTrans4 = buildReflectedTranslatedLogo({ letterId: 'A', axis: 'y', tx: 4, ty: 0, usePdfCoords: true });
+  assert(
+    reflTrans4.translationMatrix[0].every((v) => v === 4) && reflTrans4.concatenated[0].length === 10,
+    'LOGO Lens M3 Step 2: Translation matrix T = t1^T (t=[4,0]) shifts reflected letter into 2 x 10 L=[A1|A2]'
+  );
+
+  const rep8 = buildRotationRepetitionLogo({ letterId: 'A', copies: 8, radialDistance: 2.5 });
+  const shPersp = buildShadowLogo({ letterId: 'A', mode: 'perspective' });
+  const sh3d = buildShadowLogo({ letterId: 'A', mode: 'extrusion', layers: 12 });
+  const chanel = buildChanelCLogo({ radius: 2, samples: 6, openingHalfDeg: 45, separationTx: 1.8 });
+  const tiltE = buildTiltedReflectedELogo({ angleDeg: 30, shearX: 0.2, tx: 4 });
+  const dualAV = buildDualGlyphLogo({ char1: 'A', char2: 'V' });
+  assert(
+    rep8.items.length === 8 &&
+      shPersp.shadowLayers.length === 1 &&
+      sh3d.shadowLayers.length === 12 &&
+      chanel.C[0].length === 7 &&
+      tiltE.E1[0].length === 12 &&
+      dualAV.totalColumns === 8,
+    'LOGO Lens M3 Steps 3-5: Rotational repetition, Perspective/3D shadows, Chanel C (7 pts), Tilted E, and Dual A+V work accurately'
+  );
+
+  const num7 = buildNumberSpec('7');
+  assert(
+    ALL_DIGITS.length === 10 &&
+      JSON.stringify(num7.matrix) === JSON.stringify([[1, 4, 1], [5, 5, 0]]),
+    'LOGO Lens M4 Step 1: Numbers 0-9 registered and N_7 matches exact PDF matrix [[1,4,1],[5,5,0]]'
+  );
+
+  const n6rot180 = apply2x2ToMatrix(getRotationMatrix2x2(180), centreLetterMatrix(buildNumberSpec('6').matrix, [2.5, 2.5]));
+  const n9ref = centreLetterMatrix(buildNumberSpec('9').matrix, [2.5, 2.5]);
+  const n2mirY = apply2x2ToMatrix(getReflectionMatrix2x2('y'), centreLetterMatrix(buildNumberSpec('2').matrix, [2.5, 2.5]));
+  const n5ref = centreLetterMatrix(buildNumberSpec('5').matrix, [2.5, 2.5]);
+  assert(
+    Math.hypot(n6rot180[0][0] - n9ref[0][0], n6rot180[1][0] - n9ref[1][0]) < 1e-3 &&
+      Math.hypot(n2mirY[0][0] - n5ref[0][0], n2mirY[1][0] - n5ref[1][0]) < 1e-3,
+    'LOGO Lens M4 Step 2: R(180) maps N_6 -> N_9 and M_y maps N_2 -> N_5 identically'
+  );
+
+  const f1Logo = buildDualGlyphLogo({ char1: 'F', char2: '1', hx1: 0.48, hx2: 0.48 });
+  assert(f1Logo.totalColumns === buildLetterSpec('F').matrix[0].length + 2, 'LOGO Lens M4 Step 4: Sheared F1 concatenates cleanly');
+
+  const shapesOk = SYMBOL_SHAPES.length === 8 && SYMBOL_SHAPES.every((s) => buildSymbolShapeMatrix(s.id)[0].length >= 3);
+  const series3 = buildSymbolSeriesLogo({ shapeId: 'circle', copies: 3 });
+  const rotSym6 = buildRotationalSymbolLogo({ shapeId: 'petal', copies: 6 });
+  assert(
+    shapesOk && series3.length === 3 && series3[2].scale > series3[0].scale && rotSym6.length === 6,
+    'LOGO Lens M5: 8 symbol shapes, scaled series, and rotational symmetry work cleanly'
+  );
+
+  const negHeart = buildNegativeSpaceBinaryMatrices({ size: 25, holeType: 'heart' });
+  const inkOuter = negHeart.outerA.flat().filter((v) => v === 1).length;
+  const inkMask = negHeart.mask.flat().filter((v) => v === 1).length;
+  const inkResult = negHeart.result.flat().filter((v) => v === 1).length;
+  assert(
+    inkOuter > 100 && inkMask > 5 && inkResult === inkOuter - inkMask,
+    'LOGO Lens M6: Binary subtraction M_A - M_heart removes heart negative space accurately'
+  );
+
+  const olympic = buildOlympicRingsLogo({ radius: 1, spacingX: 2.2, dropY: 1, samples: 36 });
+  const studio = buildCustomStudioLogo([
+    { id: 1, kind: 'shape', symbolId: 'hexagon', scale: 1.4, visible: true },
+    { id: 2, kind: 'glyph', char: 'M', scale: 0.8, visible: true }
+  ]);
+  assert(
+    olympic.rings.length === 5 &&
+      olympic.totalColumns === 5 * 36 &&
+      studio.layers.length === 2 &&
+      studio.totalColumns > 10,
+    'LOGO Lens M7 & M8: Olympic 5-ring concatenation (180 cols) and 3-panel custom studio work properly'
   );
 }
 

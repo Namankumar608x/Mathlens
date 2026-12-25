@@ -11,6 +11,7 @@ import Module7PythagorasTree from './labs/Module7PythagorasTree.jsx';
 import Module8CustomShape from './labs/Module8CustomShape.jsx';
 import Module9CustomFractal from './labs/Module9CustomFractal.jsx';
 import Module10ChristmasTree from './labs/Module10ChristmasTree.jsx';
+import Module11LogoLens from './labs/Module11LogoLens.jsx';
 import ModuleDocumentation from '../shared/ui/ModuleDocumentation.jsx';
 import StepFooter from '../shared/ui/StepFooter.jsx';
 import { ART_VISIBLE_FEATURES, ART_COMING_SOON } from './registry.js';
@@ -25,7 +26,8 @@ import {
   PYTHAGORAS_TREE_DOCUMENTATION,
   CUSTOM_SHAPE_DOCUMENTATION,
   CUSTOM_FRACTAL_DOCUMENTATION,
-  CHRISTMAS_TREE_DOCUMENTATION
+  CHRISTMAS_TREE_DOCUMENTATION,
+  LOGO_LENS_DOCUMENTATION
 } from './documentation.js';
 import { MathView } from '../shared/ui/MathView.jsx';
 import { resolveIcon } from '../shared/ui/iconMap.js';
@@ -203,6 +205,22 @@ export function ArtLabView({ labId = 'basic-shapes', level, onSelectLab, onBackT
         <StepFooter
           features={ART_VISIBLE_FEATURES}
           currentId="christmas-tree"
+          onSelectFeature={(feat) => onSelectLab && onSelectLab(feat.id)}
+        />
+      </div>
+    );
+  }
+
+  if (normalizedId === 'logo-lens') {
+    return (
+      <div className="art-lens-shell">
+        <Module11LogoLens level={level} />
+        <div className="art-docs-wrap">
+          <ModuleDocumentation documentation={LOGO_LENS_DOCUMENTATION} defaultOpen={false} />
+        </div>
+        <StepFooter
+          features={ART_VISIBLE_FEATURES}
+          currentId="logo-lens"
           onSelectFeature={(feat) => onSelectLab && onSelectLab(feat.id)}
         />
       </div>

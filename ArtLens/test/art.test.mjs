@@ -51,8 +51,22 @@ import {
 } from '../math/fractalTree.js';
 import { snapSliderValue, getReadableTextColor } from '../utils/colorContrast.js';
 import { selectAdaptiveGridStep, computeSquareGridViewport, stabilizeSquareGridViewport, stabilizeSymmetricBound } from '../utils/gridViewport.js';
-import { ART_FEATURES, ART_VISIBLE_FEATURES } from '../registry.js';
+import { ART_CATEGORIES, ART_VISIBLE_CATEGORIES, ART_FEATURES, ART_VISIBLE_FEATURES } from '../registry.js';
 import { ART_DOCUMENTATION } from '../documentation.js';
+import {
+  ALL_LETTERS,
+  STRAIGHT_LETTERS,
+  CURVED_LETTERS,
+  buildLetterSpec,
+  applyFontStylePreset,
+  buildThickLetterSpec,
+  getScaleMatrix2x2,
+  getRotationMatrix2x2,
+  getShearMatrix2x2,
+  compareTransformOrder,
+  checkCentredReflectionSymmetry,
+  buildReflectedLogo
+} from '../math/logoLens.js';
 import {
   TREE_SHAPE_TYPES,
   DEFAULT_TRUNK_MATRIX,
@@ -124,10 +138,16 @@ console.log('ArtLens Verification Suite:');
   const latex = formatCoordinateMatrixLatex([[0, 0]], 'A');
   assert(latex.includes('0') && latex.includes('\\mathbb{R}^{2 \\times 1}'), 'LaTeX matrix formats 2 x 1 vector');
 
-  assert(ART_FEATURES.length === 10 && ART_VISIBLE_FEATURES.length === 10, 'Art 01 through Art 10 registered and visible');
+  assert(ART_FEATURES.length === 11 && ART_VISIBLE_FEATURES.length === 11, 'Art 01 through Art 11 registered and visible');
+  assert(
+    ART_CATEGORIES.length === 3 &&
+      ART_VISIBLE_CATEGORIES.length === 3 &&
+      ART_VISIBLE_CATEGORIES[2].id === 'art-logo-lens',
+    'ArtLens registers 3 visible subheadings ending with LOGO Lens (art-logo-lens)'
+  );
   assert(
     ART_FEATURES.every((f) => f.lens === 'art' && Boolean(f.labId) && Boolean(f.slug) && Boolean(f.summary) && !f.hidden),
-    'All Art 01-10 modules declare lens: art, metadata, and remain visible'
+    'All Art 01-11 modules declare lens: art, metadata, and remain visible'
   );
   assert(ART_DOCUMENTATION['basic-shapes'] !== undefined, 'Art 01 documentation exists');
   assert(ART_DOCUMENTATION['shape-addition'] !== undefined, 'Art 02 documentation exists');
@@ -139,6 +159,7 @@ console.log('ArtLens Verification Suite:');
   assert(ART_DOCUMENTATION['custom-shape'] !== undefined, 'Art 08 documentation exists');
   assert(ART_DOCUMENTATION['custom-fractal'] !== undefined, 'Art 09 documentation exists');
   assert(ART_DOCUMENTATION['christmas-tree'] !== undefined, 'Art 10 documentation exists');
+  assert(ART_DOCUMENTATION['logo-lens'] !== undefined, 'Art 11 (LOGO Lens) documentation exists');
 
   // Module 2: Superposition & Grid Matrix Addition
   const circleMat = rasterizeShapeToGrid({ type: 'circle', x: 0, y: 0, size: 3 }, 15);
@@ -856,6 +877,74 @@ console.log('ArtLens Verification Suite:');
   assert(
     triConc.totalColumns === 8 && triConc.blockSlices.length === 2,
     'concatenateMatrices tracks exact total columns and slice bounds'
+  );
+
+  // Module 11 (LOGO Lens — 3rd Subheading): Matrix Typography, Transforms & Reflected Logos
+  const letterA = buildLetterSpec('A');
+  assert(
+    JSON.stringify(letterA.matrix) === JSON.stringify([[1, 3, 5, 2, 4], [1, 5, 1, 3, 3]]) &&
+      JSON.stringify(letterA.strokes) === JSON.stringify([[0, 1, 2], [3, 4]]),
+    'LOGO Lens M1 Step 1: Letter A matches exact 2 x 5 PDF matrix & connectivity'
+  );
+
+  const allBuilt = ALL_LETTERS.every((ch) => {
+    const s = buildLetterSpec(ch);
+    return s.matrix[0].length >= 3 && s.strokes.length >= 1;
+  });
+  assert(
+    ALL_LETTERS.length === 26 && STRAIGHT_LETTERS.length === 15 && CURVED_LETTERS.length === 11 && allBuilt,
+    'LOGO Lens M1 Step 2: Supports all 26 letters (15 straight + 11 curved parametric)'
+  );
+
+  const letterO = buildLetterSpec('O', { curveSamples: 12, ellipseA: 2, ellipseB: 1.5 });
+  assert(
+    letterO.kind === 'curved' && Math.abs(letterO.matrix[0][0] - 5) < 1e-3 && Math.abs(letterO.matrix[1][0] - 3) < 1e-3,
+    'LOGO Lens M1 Step 2: Parametric O starts at (3+a, 3) and follows ellipse equations'
+  );
+
+  const wideA = applyFontStylePreset(letterA.matrix, 'wide');
+  const slantA = applyFontStylePreset(letterA.matrix, 'slanted');
+  assert(
+    wideA[0][0] < 1 && wideA[0][2] > 5 && slantA[0][1] > 3,
+    'LOGO Lens M1 Step 3: Wide widens span and Slanted shifts top apex right'
+  );
+
+  const boldE = buildThickLetterSpec({ letter: 'E', height: 7, width: 5, thickness: 1, middleArm: 4 });
+  assert(
+    JSON.stringify(boldE.matrix) ===
+      JSON.stringify([
+        [0, 5, 5, 1, 1, 4, 4, 1, 1, 5, 5, 0],
+        [0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7]
+      ]),
+    'LOGO Lens M1 Step 4: Bold E matches exact 12-column PDF matrix [[0,5,...],[0,0,...]]'
+  );
+
+  const symLetters = ['A', 'H', 'M', 'T', 'U', 'V', 'W', 'X', 'Y'];
+  assert(
+    symLetters.every((ch) => checkCentredReflectionSymmetry(ch, 'y')),
+    'LOGO Lens M2 Step 3: Centred A, H, M, T, U, V, W, X, Y stay invariant under vertical reflection M_y'
+  );
+
+  const asymComm = compareTransformOrder(getRotationMatrix2x2(30), getScaleMatrix2x2(2, 0.5));
+  const uniComm = compareTransformOrder(getRotationMatrix2x2(30), getScaleMatrix2x2(2, 2));
+  const pureShear = compareTransformOrder(getShearMatrix2x2(0.5, 0), getRotationMatrix2x2(0));
+  assert(
+    !asymComm.isCommutative &&
+      uniComm.isCommutative &&
+      !asymComm.preservesShape &&
+      pureShear.preservesArea &&
+      !pureShear.preservesShape,
+    'LOGO Lens M2 Step 5: Correctly detects non-commutativity (R vs anisotropic S), area vs shape preservation'
+  );
+
+  const logoTight = buildReflectedLogo({ letterId: 'R', mirrorMode: 'horizontal', distance: 0.4 });
+  const logoWide = buildReflectedLogo({ letterId: 'R', mirrorMode: 'horizontal', distance: 3.0 });
+  const logoQuad = buildReflectedLogo({ letterId: 'K', mirrorMode: 'quad', distance: 1.0 });
+  assert(
+    logoTight.copies.length === 2 &&
+      logoWide.bounds.width > logoTight.bounds.width &&
+      logoQuad.copies.length === 4,
+    'LOGO Lens M3 Step 1: Reflected logo builds mirror pairs and scales width with separation distance d'
   );
 }
 

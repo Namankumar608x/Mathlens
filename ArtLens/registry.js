@@ -21,6 +21,15 @@ export const ART_CATEGORIES = [
     description: 'Build recursive fractal trees, Koch snowflakes, Sierpiński triangles, Pythagoras trees, and user-defined IFS fractals',
     iconName: 'Network',
     color: 'var(--accent-primary, #C59B67)'
+  },
+  {
+    id: 'art-logo-lens',
+    lens: 'art',
+    label: 'LOGO Lens: Typography & Logo Design',
+    shortLabel: 'LOGO Lens',
+    description: 'Represent A–Z letters and bold typography as 2 × n matrices, explore artistic transformations & commutativity, and design reflected logos',
+    iconName: 'Compass',
+    color: 'var(--accent-primary, #38BDF8)'
   }
 ];
 
@@ -302,6 +311,29 @@ export const ART_FEATURES = [
       'Horizontal Matrix Concatenation M = [A₁ … A₁₀ B]'
     ],
     keywords: ['art', 'artlens', 'christmas', 'tree', 'translation', 'matrix', 'concatenation', 'trunk', 'circle', 'polygon']
+  },
+  {
+    id: 'logo-lens',
+    lens: 'art',
+    labId: 'logo-lens',
+    code: 'Art 11',
+    slug: 'logo-lens',
+    title: 'LOGO Lens: Typography & Visual Design',
+    shortTitle: 'LOGO Lens',
+    category: 'art-logo-lens',
+    categoryLabel: 'ArtLens • LOGO Lens',
+    iconName: 'Compass',
+    formula: 'X\' = R(\\theta)\\,H\\,M\\,S\\,X, \\quad M_{\\text{logo}} = [L_1 \\; M_y L_1]',
+    rawFormula: 'X\' = R(\\theta)\\,H\\,M\\,S\\,X, \\quad M_{\\text{logo}} = \\begin{bmatrix} L_1 & M_y L_1 \\end{bmatrix}',
+    summary:
+      'Encode all 26 letters and bold polygonal typography as 2 × n matrices, test scaling/rotation/reflection/shearing commutativity, and design reflected letter logos.',
+    concepts: [
+      '2 × n Letter Coordinate Matrices & Stroke Connectivity',
+      'Interactive Custom Font Editing & Bold Thickness t',
+      '2D Transform Composition & Commutativity Exploration',
+      'Mirror-Symmetric Monogram & Logo Concatenation'
+    ],
+    keywords: ['art', 'artlens', 'logo', 'typography', 'letter', 'font', 'bold', 'reflection', 'commutativity', 'monogram']
   }
 ];
 

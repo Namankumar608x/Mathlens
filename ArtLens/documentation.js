@@ -1181,7 +1181,89 @@ export const CHRISTMAS_TREE_DOCUMENTATION = {
   ],
   keyTakeaways: [
     'Translations in homogeneous or explicit Cartesian matrix form compose naturally with block matrix concatenation.',
-    'Modular primitives $A_i$ and $B$ separate individual shape geometry from global arrangement.'
+    'Modular primitives A_i and B separate individual shape geometry from global arrangement.'
+  ]
+};
+
+export const LOGO_LENS_DOCUMENTATION = {
+  title: 'Art 11 — LOGO Lens: Mathematics of Typography & Logo Design',
+  oneLiner: 'Represent letters A to Z and bold block fonts as 2 x n matrices, transform typography linearly, test commutativity, and craft reflected letter logos.',
+  formula: 'M_{\\text{logo}} = \\begin{bmatrix} L_1 & M_y L_1 \\end{bmatrix}, \\quad X\' = R(\\theta)\\,H\\,M\\,S\\,X',
+  whatIsThis:
+    'LOGO Lens connects linear algebra directly to graphic identity and typography: starting from coordinate + connectivity representations of all 26 letters and variable-thickness bold letters, advancing to $2 \\times 2$ scaling, rotation, reflection, and shear compositions, and ending with reflected letter-based logo marks.',
+  whyNeedIt:
+    'Vector font formats and logo suites store glyphs as coordinate matrices paired with stroke topology so italicization, bolding, mirroring, and emblem spacing reduce cleanly to matrix operations.',
+  subsections: [
+    {
+      title: '1. Matrix Typography & Bold Parameterization',
+      content:
+        'A letter like $A$ encodes vertex coordinates in a $2 \\times 5$ matrix plus stroke connectivity lists, curved glyphs like $O$ sample parametric ellipses, and bold letters like $E$ build closed polygons parameterized by thickness $t$.',
+      points: [
+        'Straight-line alphabet subset: A, E, F, H, I, K, L, M, N, T, V, W, X, Y, Z.',
+        'Curved parametric subset: B, C, D, G, J, O, P, Q, R, S, U.'
+      ],
+      formula: 'A = \\begin{bmatrix} 1 & 3 & 5 & 2 & 4 \\\\ 1 & 5 & 1 & 3 & 3 \\end{bmatrix}, \\quad x = a\\cos\\theta,\\; y = b\\sin\\theta'
+    },
+    {
+      title: '2. Transform Composition & Commutativity',
+      content:
+        'Applying $S$, $R(\\theta)$, $M_x/M_y/M_{y=x}$, and shear $H$ reshapes glyphs cleanly while revealing when matrix multiplication fails to commute ($S R \\ne R S$ for anisotropic scaling).',
+      points: [
+        'Area stays preserved whenever $|\\det(T)| = 1$ (rotations, reflections, and shears).',
+        'Shape (congruence) stays preserved only for orthogonal isometries ($T^T T = I$).'
+      ],
+      formula: 'S R(\\theta) \\neq R(\\theta) S \\quad (s_x \\neq s_y), \\qquad |\\det(T)| = 1 \\implies \\text{Area Preserved}'
+    },
+    {
+      title: '3. Reflected Letter-Based Logos',
+      content:
+        'Combining an offset original glyph $L_1$ with its reflected mirror $M_y L_1$ or $M_x L_1$ builds balanced monograms while varying mirror separation distance $d$.',
+      points: [
+        'Origin-centred letters A, H, M, T, U, V, W, X, Y stay invariant under $M_y$.',
+        'Concatenating reflected copies gives one unified logo matrix $M_{\\text{logo}}$.'
+      ],
+      formula: 'M_{\\text{logo}} = \\begin{bmatrix} L_1 & M_y L_1 \\end{bmatrix}'
+    }
+  ],
+  howItWorks: [
+    { step: 1, title: 'Encode A to Z & Bold E', description: 'Inspect coordinate matrices, connectivity strokes, draggable custom fonts, and variable-thickness bold letters.' },
+    { step: 2, title: 'Apply 2 x 2 Transforms', description: 'Scale, rotate over $0^\\circ\\text{--}360^\\circ$, reflect across axes, and shear into italic styles.' },
+    { step: 3, title: 'Test Order & Invariants', description: 'Compare transform order pairs visually and verify determinant area and orthogonality rules.' },
+    { step: 4, title: 'Generate Reflected Logos', description: 'Mirror letters horizontally, vertically, or in 4-way quad symmetry while adjusting emblem spacing $d$.' }
+  ],
+  symbols: [
+    { symbol: 'A', name: 'Glyph Coordinate Matrix', meaning: 'A $2 \\times n$ vertex matrix storing $x, y$ coordinates joined by explicit stroke lists.' },
+    { symbol: 't', name: 'Bold Stroke Thickness', meaning: 'Parameter controlling arm width inside the closed 12-vertex bold polygon $E$.' },
+    { symbol: 'M_y', name: 'Vertical Axis Reflection', meaning: 'Reflection matrix $[[-1, 0], [0, 1]]$ leaving centred symmetric glyphs unchanged and creating left-right logos.' }
+  ],
+  additionalFormulas: [
+    { label: 'Anisotropic Scaling', formula: 'S = \\begin{bmatrix} s_x & 0 \\\\ 0 & s_y \\end{bmatrix}', desc: 'Independent horizontal and vertical scaling multipliers.' },
+    { label: 'Italic Slant Shear', formula: 'H = \\begin{bmatrix} 1 & h_x \\\\ h_y & 1 \\end{bmatrix}', desc: 'Tilts vertical strokes proportionally to height without changing area ($\\det H = 1 - h_x h_y$).' }
+  ],
+  workedExample: {
+    title: 'Coordinate Matrix for Letter A and Thick Bold E',
+    input: 'Compare straight-line stroke letter $A$ and 12-vertex closed bold block letter $E$ ($H=7, W=5, t=1, L_m=4$):',
+    matrixDisplay: [
+      [1, 3, 5, 2, 4],
+      [1, 5, 1, 3, 3]
+    ],
+    calculation:
+      'Letter A strokes: [P1 -> P2 -> P3] (outer chevron) and [P4 -> P5] (horizontal bar)\n' +
+      'Centred A under M_y: [-2, 0, 2, -1, 1] maps to [2, 0, -2, 1, -1] (identical shape)\n' +
+      'Bold E boundary: 12 vertices forming closed thickness-1 outline',
+    output: 'Changing coordinate columns or multiplying by $R(\\theta) S$ restyles or italicizes the glyph immediately.'
+  },
+  observations: [
+    'Orthogonal transforms ($R(\\theta)$ and reflections) keep angles and segment lengths exact, while shear preserves area despite tilting angles.',
+    'Centred glyphs in $\\{A, H, M, T, U, V, W, X, Y\\}$ map onto themselves under $M_y$, whereas asymmetric glyphs such as $R$ and $K$ create rich monogram emblems.'
+  ],
+  applications: [
+    { name: 'Outline Vector Font Engines', desc: 'TrueType and OpenType fonts encode glyphs as ordered vertices plus contours transformed via $2 \\times 2$ oblique/italic matrices.' },
+    { name: 'Symmetric Brand & Monogram Design', desc: 'Mirror transforms across vertical and horizontal axes guarantee geometric balance in logomarks.' }
+  ],
+  keyTakeaways: [
+    'Separating geometry ($2 \\times n$ matrix) from topology (stroke connectivity) makes arbitrary typography programmable.',
+    'Transform order matters whenever operations combine anisotropic scaling, shearing, and rotation.'
   ]
 };
 
@@ -1196,5 +1278,6 @@ export const ART_DOCUMENTATION = {
   'pythagoras-tree': PYTHAGORAS_TREE_DOCUMENTATION,
   'custom-shape': CUSTOM_SHAPE_DOCUMENTATION,
   'custom-fractal': CUSTOM_FRACTAL_DOCUMENTATION,
-  'christmas-tree': CHRISTMAS_TREE_DOCUMENTATION
+  'christmas-tree': CHRISTMAS_TREE_DOCUMENTATION,
+  'logo-lens': LOGO_LENS_DOCUMENTATION
 };

@@ -1102,6 +1102,89 @@ export const CUSTOM_FRACTAL_DOCUMENTATION = {
   ]
 };
 
+export const CHRISTMAS_TREE_DOCUMENTATION = {
+  title: 'Art 10 — Creating a Christmas Tree Using Linear Algebra',
+  oneLiner: 'Represent circles, regular polygons, triangular canopy translations, trunk geometry, and full-tree concatenation inside 2 x n coordinate matrices.',
+  formula: 'M = \\begin{bmatrix} A_1 & A_2 & \\dots & A_{10} & B \\end{bmatrix}, \\quad A_i = A + T_i',
+  whatIsThis:
+    'This lab constructs an entire Christmas tree through four explicit matrix stages: parameterizing a base circle $A \\in \\mathbb{R}^{2 \\times n}$, translating copies onto a closely packed triangular lattice via $A_i = A + T_i$, defining the tapered trapezium trunk matrix $B \\in \\mathbb{R}^{2 \\times 5}$, and assembling all blocks into $M = [A_1\\; A_2\\; \\dots\\; A_{10}\\; B]$.',
+  whyNeedIt:
+    'Computer graphics and CAD pipelines encode multi-part scenes as concatenated $2 \\times n$ or $3 \\times n$ vertex matrices so every sub-shape and the combined figure transform uniformly with linear algebra operations.',
+  subsections: [
+    {
+      title: '1. Base Circle & Polygon Matrix A',
+      content:
+        'Sampling angles $\\theta \\in [0, 2\\pi]$ around the origin builds a $2 \\times n$ matrix $A$ for a unit circle ($r = 1$) or rotated polygons (Hexagon, Triangle, Square, Diamond).',
+      points: [
+        'Each column $j$ stores $(x_j, y_j) = (r\\cos\\theta_j,\\, r\\sin\\theta_j)$.',
+        'Applying a $2 \\times 2$ rotation matrix $R(\\alpha)$ rotates either the base matrix $A$ or the full concatenated tree.'
+      ],
+      formula: 'A = r \\begin{bmatrix} \\cos\\theta_1 & \\cos\\theta_2 & \\dots & \\cos\\theta_n \\\\ \\sin\\theta_1 & \\sin\\theta_2 & \\dots & \\sin\\theta_n \\end{bmatrix}'
+    },
+    {
+      title: '2. Close-Packed Triangular Tree Translation',
+      content:
+        'Closely packed tangent rows place centres $2r$ apart horizontally and $\\sqrt{3}\\,r$ apart vertically, positioning $C_1(0, 3\\sqrt{3})$ down to $C_{10}(3, 0)$ for 4 rows ($r = 1$).',
+      points: [
+        'Translation shifts every vertex column identically via matrix addition $A_i = A + T_i$.',
+        'Sliders adjust radius $r$, row count, relative separations $(\\Delta x/r, \\Delta y/r)$, and shape type live.'
+      ],
+      formula: 'A_i = A + T_i, \\quad T_i = \\begin{bmatrix} t_x & t_x & \\dots & t_x \\\\ t_y & t_y & \\dots & t_y \\end{bmatrix}'
+    },
+    {
+      title: '3. Trunk Matrix B & Horizontal Concatenation M',
+      content:
+        'A 5-column matrix $B$ closes a tapered trapezium trunk underneath Row 4, and block concatenation appends $B$ right after $A_1 \\dots A_k$.',
+      points: [
+        'Default trunk entries can be edited cell-by-cell or adjusted symmetrically with sliders.',
+        'Total columns in $M$ equal $K \\cdot n + 5$, storing the entire tree in one $2 \\times N$ matrix.'
+      ],
+      formula: 'M = \\begin{bmatrix} A_1 & A_2 & \\dots & A_{10} & B \\end{bmatrix}, \\quad B = \\begin{bmatrix} -0.6 & 0.6 & 0.8 & -0.8 & -0.6 \\\\ -0.9 & -0.9 & -2.2 & -2.2 & -0.9 \\end{bmatrix}'
+    }
+  ],
+  howItWorks: [
+    { step: 1, title: 'Build Base Matrix A', description: 'Select Circle, Hexagon, Triangle, Square, or Diamond and tune radius $r$ and rotation angle $\\alpha$.' },
+    { step: 2, title: 'Translate Canopy Copies', description: 'Vary row count and horizontal/vertical separations to generate translated blocks $A_i = A + T_i$.' },
+    { step: 3, title: 'Shape Trunk Matrix B', description: 'Adjust trunk sliders or edit any entry of the $2 \\times 5$ matrix $B$ directly.' },
+    { step: 4, title: 'Inspect Concatenated M', description: 'Click blocks $A_i$ or $B$ to highlight their column ranges inside $M \\in \\mathbb{R}^{2 \\times N}$.' }
+  ],
+  symbols: [
+    { symbol: 'A', name: 'Base Shape Matrix', meaning: 'Origin-centred $2 \\times n$ coordinate matrix parameterized by radius $r$ and angle $\\theta$.' },
+    { symbol: 'T_i', name: 'Translation Matrix', meaning: 'Constant $2 \\times n$ offset matrix repeating centre $(t_x, t_y)$ across every column.' },
+    { symbol: 'B', name: 'Trunk Trapezium Matrix', meaning: 'Closed $2 \\times 5$ matrix defining the four trunk corners plus closure column.' },
+    { symbol: 'M', name: 'Concatenated Tree Matrix', meaning: 'Combined $2 \\times (Kn + 5)$ scene matrix $[A_1 \\; \\dots \\; A_K \\; B]$.' }
+  ],
+  additionalFormulas: [
+    { label: 'Canopy Shape Count', formula: 'K = \\frac{\\text{rows}(\\text{rows} + 1)}{2}', desc: 'Triangular number of canopy shapes across the tree ($4$ rows give $K = 10$).' },
+    { label: 'Row Vertical Offset', formula: 'y_{\\text{row}} = (\\text{rows} - \\text{row}) \\cdot v_{\\text{rel}} \\cdot r', desc: 'Vertical centre position above the bottom canopy row ($v_{\\text{rel}} = \\sqrt{3}$ for close packing).' }
+  ],
+  workedExample: {
+    title: 'Default 4-Row Circle Christmas Tree (r = 1)',
+    input: 'Close-packed 4-row circle tree ($r = 1$, $h_{\\text{rel}} = 2$, $v_{\\text{rel}} = \\sqrt{3}$, $n = 32$):',
+    matrixDisplay: [
+      [-0.6, 0.6, 0.8, -0.8, -0.6],
+      [-0.9, -0.9, -2.2, -2.2, -0.9]
+    ],
+    calculation:
+      'Row 1 centre: C1 = (0, 3*sqrt(3)) ~ (0, 5.196)\n' +
+      'Row 4 centres: C7(-3, 0), C8(-1, 0), C9(1, 0), C10(3, 0)\n' +
+      'Concatenation size: 10 * 32 + 5 = 325 columns in M',
+    output: 'Every canopy ornament and the tapered trunk reside cleanly inside one $2 \\times 325$ matrix $M$.'
+  },
+  observations: [
+    'Setting horizontal separation to $2r$ and vertical separation to $\\sqrt{3}\\,r$ makes circular ornaments kiss tangentially along $60^\\circ$ equilateral triangles.',
+    'Swapping Circle for Hexagon, Triangle, Square, or Diamond reuses the exact translation matrix pipeline $A_i = A + T_i$.'
+  ],
+  applications: [
+    { name: '2D Vector Scene Buffers', desc: 'Packs independent geometric primitives into contiguous vertex arrays for GPU rendering.' },
+    { name: 'Parametric Lattice Design', desc: 'Builds ornamental patterns, tiling, and foliage programmatically using triangular coordinates.' }
+  ],
+  keyTakeaways: [
+    'Translations in homogeneous or explicit Cartesian matrix form compose naturally with block matrix concatenation.',
+    'Modular primitives $A_i$ and $B$ separate individual shape geometry from global arrangement.'
+  ]
+};
+
 export const ART_DOCUMENTATION = {
   'basic-shapes': BASIC_SHAPES_DOCUMENTATION,
   'shape-addition': SHAPE_ADDITION_DOCUMENTATION,
@@ -1112,5 +1195,6 @@ export const ART_DOCUMENTATION = {
   'sierpinski-triangle': SIERPINSKI_TRIANGLE_DOCUMENTATION,
   'pythagoras-tree': PYTHAGORAS_TREE_DOCUMENTATION,
   'custom-shape': CUSTOM_SHAPE_DOCUMENTATION,
-  'custom-fractal': CUSTOM_FRACTAL_DOCUMENTATION
+  'custom-fractal': CUSTOM_FRACTAL_DOCUMENTATION,
+  'christmas-tree': CHRISTMAS_TREE_DOCUMENTATION
 };

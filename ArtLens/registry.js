@@ -279,6 +279,29 @@ export const ART_FEATURES = [
       'Step-by-Step Iteration & Resultant Matrix Inspection'
     ],
     keywords: ['art', 'artlens', 'custom', 'fractal', 'ifs', 'builder', 'retain', 'replace']
+  },
+  {
+    id: 'christmas-tree',
+    lens: 'art',
+    labId: 'christmas-tree',
+    code: 'Art 10',
+    slug: 'christmas-tree',
+    title: 'Module 10: Creating a Christmas Tree',
+    shortTitle: 'Christmas Tree',
+    category: 'art-geometry',
+    categoryLabel: 'ArtLens • Module 10',
+    iconName: 'Sparkles',
+    formula: 'M = [A₁ | A₂ | … | A₁₀ | B] ∈ ℝ²ˣⁿ',
+    rawFormula: 'M = \\begin{bmatrix} A_1 & A_2 & \\dots & A_{10} & B \\end{bmatrix}, \\quad A_i = A + T_i',
+    summary:
+      'Build a complete geometric Christmas tree with 2 × n coordinate matrices: define base shape A, translate copies Aᵢ = A + Tᵢ on a triangular lattice, craft trunk matrix B, and concatenate into M.',
+    concepts: [
+      'Parametric Circle & Polygon Matrix A',
+      'Triangular Lattice Translation Aᵢ = A + Tᵢ',
+      'Trapezium Trunk Coordinate Matrix B',
+      'Horizontal Matrix Concatenation M = [A₁ … A₁₀ B]'
+    ],
+    keywords: ['art', 'artlens', 'christmas', 'tree', 'translation', 'matrix', 'concatenation', 'trunk', 'circle', 'polygon']
   }
 ];
 

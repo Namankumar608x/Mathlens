@@ -10,6 +10,7 @@ import Module6SierpinskiTriangle from './labs/Module6SierpinskiTriangle.jsx';
 import Module7PythagorasTree from './labs/Module7PythagorasTree.jsx';
 import Module8CustomShape from './labs/Module8CustomShape.jsx';
 import Module9CustomFractal from './labs/Module9CustomFractal.jsx';
+import Module10ChristmasTree from './labs/Module10ChristmasTree.jsx';
 import ModuleDocumentation from '../shared/ui/ModuleDocumentation.jsx';
 import StepFooter from '../shared/ui/StepFooter.jsx';
 import { ART_VISIBLE_FEATURES, ART_COMING_SOON } from './registry.js';
@@ -23,7 +24,8 @@ import {
   SIERPINSKI_TRIANGLE_DOCUMENTATION,
   PYTHAGORAS_TREE_DOCUMENTATION,
   CUSTOM_SHAPE_DOCUMENTATION,
-  CUSTOM_FRACTAL_DOCUMENTATION
+  CUSTOM_FRACTAL_DOCUMENTATION,
+  CHRISTMAS_TREE_DOCUMENTATION
 } from './documentation.js';
 import { MathView } from '../shared/ui/MathView.jsx';
 import { resolveIcon } from '../shared/ui/iconMap.js';
@@ -185,6 +187,22 @@ export function ArtLabView({ labId = 'basic-shapes', level, onSelectLab, onBackT
         <StepFooter
           features={ART_VISIBLE_FEATURES}
           currentId="custom-fractal"
+          onSelectFeature={(feat) => onSelectLab && onSelectLab(feat.id)}
+        />
+      </div>
+    );
+  }
+
+  if (normalizedId === 'christmas-tree') {
+    return (
+      <div className="art-lens-shell">
+        <Module10ChristmasTree level={level} />
+        <div className="art-docs-wrap">
+          <ModuleDocumentation documentation={CHRISTMAS_TREE_DOCUMENTATION} defaultOpen={false} />
+        </div>
+        <StepFooter
+          features={ART_VISIBLE_FEATURES}
+          currentId="christmas-tree"
           onSelectFeature={(feat) => onSelectLab && onSelectLab(feat.id)}
         />
       </div>

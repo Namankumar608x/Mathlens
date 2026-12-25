@@ -53,6 +53,17 @@ import { snapSliderValue, getReadableTextColor } from '../utils/colorContrast.js
 import { selectAdaptiveGridStep, computeSquareGridViewport, stabilizeSquareGridViewport, stabilizeSymmetricBound } from '../utils/gridViewport.js';
 import { ART_FEATURES, ART_VISIBLE_FEATURES } from '../registry.js';
 import { ART_DOCUMENTATION } from '../documentation.js';
+import {
+  TREE_SHAPE_TYPES,
+  DEFAULT_TRUNK_MATRIX,
+  createBaseShapeMatrix,
+  computeTreeCentres,
+  translateShapeMatrix as translateTreeShapeMatrix,
+  rotateMatrix2D,
+  buildTrunkMatrix,
+  concatenateMatrices,
+  buildChristmasTree
+} from '../math/christmasTree.js';
 
 let passed = 0;
 let failed = 0;
@@ -113,7 +124,11 @@ console.log('ArtLens Verification Suite:');
   const latex = formatCoordinateMatrixLatex([[0, 0]], 'A');
   assert(latex.includes('0') && latex.includes('\\mathbb{R}^{2 \\times 1}'), 'LaTeX matrix formats 2 x 1 vector');
 
-  assert(ART_FEATURES.length === 9 && ART_VISIBLE_FEATURES.length === 9, 'Art 01 through Art 09 registered and visible');
+  assert(ART_FEATURES.length === 10 && ART_VISIBLE_FEATURES.length === 10, 'Art 01 through Art 10 registered and visible');
+  assert(
+    ART_FEATURES.every((f) => f.lens === 'art' && Boolean(f.labId) && Boolean(f.slug) && Boolean(f.summary) && !f.hidden),
+    'All Art 01-10 modules declare lens: art, metadata, and remain visible'
+  );
   assert(ART_DOCUMENTATION['basic-shapes'] !== undefined, 'Art 01 documentation exists');
   assert(ART_DOCUMENTATION['shape-addition'] !== undefined, 'Art 02 documentation exists');
   assert(ART_DOCUMENTATION['pattern-transforms'] !== undefined, 'Art 03 documentation exists');
@@ -123,6 +138,7 @@ console.log('ArtLens Verification Suite:');
   assert(ART_DOCUMENTATION['pythagoras-tree'] !== undefined, 'Art 07 documentation exists');
   assert(ART_DOCUMENTATION['custom-shape'] !== undefined, 'Art 08 documentation exists');
   assert(ART_DOCUMENTATION['custom-fractal'] !== undefined, 'Art 09 documentation exists');
+  assert(ART_DOCUMENTATION['christmas-tree'] !== undefined, 'Art 10 documentation exists');
 
   // Module 2: Superposition & Grid Matrix Addition
   const circleMat = rasterizeShapeToGrid({ type: 'circle', x: 0, y: 0, size: 3 }, 15);
@@ -768,6 +784,78 @@ console.log('ArtLens Verification Suite:');
   assert(
     stabilizeSymmetricBound(6, 5.1, 4.5) === 6 && stabilizeSymmetricBound(6, 5.9, 4.5) > 6,
     'stabilizeSymmetricBound holds steady during minor drag changes and expands smoothly near bounds'
+  );
+
+  // Module 10: Creating a Christmas Tree Using Linear Algebra
+  const baseCircleA = createBaseShapeMatrix({ shapeType: 'circle', radius: 1, circleSamples: 32, rotationDeg: 0 });
+  assert(
+    baseCircleA.length === 2 &&
+      baseCircleA[0].length === 32 &&
+      Math.abs(baseCircleA[0][0] - 1) < 1e-6 &&
+      Math.abs(baseCircleA[1][0]) < 1e-6,
+    'Christmas Tree Step 1: Unit circle matrix A is 2 x 32 with p1 = (1, 0)'
+  );
+
+  const hexA = createBaseShapeMatrix({ shapeType: 'hexagon', radius: 1 });
+  const triA = createBaseShapeMatrix({ shapeType: 'triangle', radius: 1 });
+  const sqA = createBaseShapeMatrix({ shapeType: 'square', radius: 1 });
+  const diaA = createBaseShapeMatrix({ shapeType: 'diamond', radius: 1 });
+  assert(
+    TREE_SHAPE_TYPES.length === 5 &&
+      hexA[0].length === 6 &&
+      triA[0].length === 3 &&
+      sqA[0].length === 4 &&
+      diaA[0].length === 4,
+    'Christmas Tree shapes support Circle, Hexagon, Triangle, Square, and Diamond'
+  );
+
+  const centres4 = computeTreeCentres({ rows: 4, radius: 1, hSepRel: 2, vSepRel: Math.sqrt(3) });
+  const sqrt3 = Math.sqrt(3);
+  assert(
+    centres4.length === 10 &&
+      Math.abs(centres4[0].tx - 0) < 1e-3 &&
+      Math.abs(centres4[0].ty - 3 * sqrt3) < 1e-2 &&
+      Math.abs(centres4[1].tx - -1) < 1e-3 &&
+      Math.abs(centres4[2].tx - 1) < 1e-3 &&
+      Math.abs(centres4[6].tx - -3) < 1e-3 &&
+      Math.abs(centres4[9].tx - 3) < 1e-3 &&
+      Math.abs(centres4[9].ty - 0) < 1e-3,
+    'Christmas Tree Step 2: 4 rows produce exact close-packed centres C1(0, 3*sqrt(3)) .. C10(3, 0)'
+  );
+
+  const translatedC1 = translateTreeShapeMatrix(baseCircleA, centres4[0].tx, centres4[0].ty);
+  assert(
+    Math.abs(translatedC1.resultMatrix[0][0] - (1 + centres4[0].tx)) < 1e-3 &&
+      Math.abs(translatedC1.resultMatrix[1][0] - centres4[0].ty) < 1e-3,
+    'Christmas Tree Step 2: Translation matrix A1 = A + T1 shifts base vertices cleanly'
+  );
+
+  const rot90 = rotateMatrix2D([[1], [0]], 90);
+  assert(
+    Math.abs(rot90[0][0]) < 1e-3 && Math.abs(rot90[1][0] - 1) < 1e-3,
+    'Christmas Tree Step 2: rotateMatrix2D(90 deg) maps [1, 0]^T to [0, 1]^T'
+  );
+
+  const builtTrunk = buildTrunkMatrix({ topHalfW: 0.6, bottomHalfW: 0.8, topY: -0.9, bottomY: -2.2 });
+  assert(
+    JSON.stringify(builtTrunk) === JSON.stringify(DEFAULT_TRUNK_MATRIX),
+    'Christmas Tree Step 3: Default trunk B matches exact 2 x 5 PDF trapezium matrix'
+  );
+
+  const defaultTree = buildChristmasTree({ shapeType: 'circle', radius: 1, rows: 4, circleSamples: 32 });
+  assert(
+    defaultTree.canopyItems.length === 10 &&
+      defaultTree.blockSlices.length === 11 &&
+      defaultTree.totalColumns === 10 * 32 + 5 &&
+      defaultTree.fullMatrix[0].length === 325 &&
+      defaultTree.fullMatrix[1].length === 325,
+    'Christmas Tree Step 4: Full concatenation M = [A1..A10 B] has 2 x 325 columns'
+  );
+
+  const triConc = concatenateMatrices([triA, DEFAULT_TRUNK_MATRIX]);
+  assert(
+    triConc.totalColumns === 8 && triConc.blockSlices.length === 2,
+    'concatenateMatrices tracks exact total columns and slice bounds'
   );
 }
 

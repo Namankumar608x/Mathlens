@@ -868,13 +868,269 @@ export function predictUnfoldedPeriodicity(origin, slopeSpec) {
   };
 }
 
-export {
-  add as addVectors,
-  subtract as subtractVectors,
-  scale as scaleVector,
-  l2Norm,
-  transformPoint,
-  get2DRotationMatrix,
-  dot,
-  vectorAngle
-};
+// ============================================================================
+// MODULE 4: FROM SINGLE-COIN TO MULTIPLE-COIN SYSTEMS (STEPS 1–7)
+// ============================================================================
+
+export const DEFAULT_MULTI_COINS = [
+  { id: 'C1', label: 'C1', pos: [3, 4], radius: 0.4 },
+  { id: 'C2', label: 'C2', pos: [6, 7], radius: 0.4 },
+  { id: 'C3', label: 'C3', pos: [8, 5], radius: 0.4 }
+];
+
+export const DEFAULT_MULTI_STRIKER = [5, 1];
+
+export function buildPositionMatrix(coins) {
+  return [coins.map((c) => c.pos[0]), coins.map((c) => c.pos[1])];
+}
+
+export function computeStrikerTargetDistances(coins, strikerPos) {
+  const rows = coins.map((coin) => {
+    const disp = subtract(coin.pos, strikerPos);
+    const distance = l2Norm(disp);
+    return { id: coin.id, label: coin.label, pos: coin.pos, displacement: disp, distance };
+  });
+
+  const displacementMatrix = [
+    rows.map((r) => r.displacement[0]),
+    rows.map((r) => r.displacement[1])
+  ];
+
+  let closestCoinId = null;
+  let minDistance = Infinity;
+  rows.forEach((r) => {
+    if (r.distance < minDistance) {
+      minDistance = r.distance;
+      closestCoinId = r.id;
+    }
+  });
+
+  return { displacementMatrix, rows, closestCoinId, minDistance };
+}
+
+export function computeCoinPocketDistanceMatrix(coins) {
+  let minVal = Infinity;
+  let maxVal = -Infinity;
+
+  const matrix = coins.map((coin) => {
+    const distances = CARROM_POCKETS.map((pocket) => {
+      const d = l2Norm(subtract(pocket.position, coin.pos));
+      if (d < minVal) minVal = d;
+      if (d > maxVal) maxVal = d;
+      return d;
+    });
+    const minRow = Math.min(...distances);
+    const nearestPocketIndex = distances.findIndex((d) => Math.abs(d - minRow) <= 1e-6);
+    return {
+      coinId: coin.id,
+      coinLabel: coin.label,
+      distances,
+      nearestPocketIndex,
+      nearestPocketId: CARROM_POCKETS[nearestPocketIndex]?.id || 'P1'
+    };
+  });
+
+  return { matrix, minVal: Number.isFinite(minVal) ? minVal : 0, maxVal: Number.isFinite(maxVal) ? maxVal : 1 };
+}
+
+export function computeProjectionObstruction(targetPos, pocketPos, obstaclePos) {
+  const d = subtract(pocketPos, targetPos);
+  const segmentLength = l2Norm(d);
+  const isZeroTarget = segmentLength < ZERO_DISTANCE_EPSILON;
+  const u = isZeroTarget ? [0, 0] : normalize(d, ZERO_DISTANCE_EPSILON);
+  const v = subtract(obstaclePos, targetPos);
+
+  const A = [
+    [u[0] * u[0], u[0] * u[1]],
+    [u[1] * u[0], u[1] * u[1]]
+  ];
+  const Q = [
+    [1 - A[0][0], -A[0][1]],
+    [-A[1][0], 1 - A[1][1]]
+  ];
+
+  const tProj = dot(v, u);
+  const vParallel = scale(u, tProj);
+  const vPerp = isZeroTarget ? [...v] : transformPoint(Q, v);
+  const perpDistance = l2Norm(vPerp);
+  const closestPoint = add(targetPos, vParallel);
+
+  return {
+    d,
+    segmentLength,
+    u,
+    v,
+    A,
+    Q,
+    tProj,
+    vParallel,
+    vPerp,
+    perpDistance,
+    closestPoint,
+    isZeroTarget
+  };
+}
+
+export function checkCoinCollision(targetPos, pocketPos, obstaclePos, r1 = 0.4, r2 = 0.4) {
+  const proj = computeProjectionObstruction(targetPos, pocketPos, obstaclePos);
+  const minSeparation = Math.max(0, r1) + Math.max(0, r2);
+  const isForwardSegment =
+    !proj.isZeroTarget &&
+    proj.tProj > ZERO_DISTANCE_EPSILON &&
+    proj.tProj < proj.segmentLength - ZERO_DISTANCE_EPSILON;
+  const isObstructed = isForwardSegment && proj.perpDistance < minSeparation - 1e-9;
+
+  return {
+    ...proj,
+    minSeparation,
+    isForwardSegment,
+    isObstructed
+  };
+}
+
+export function computeMultiObstacleObstruction(targetPos, pocketPos, targetRadius, obstacles) {
+  const d = subtract(pocketPos, targetPos);
+  const segmentLength = l2Norm(d);
+  const u = segmentLength < ZERO_DISTANCE_EPSILON ? [0, 0] : normalize(d, ZERO_DISTANCE_EPSILON);
+  const A = [
+    [u[0] * u[0], u[0] * u[1]],
+    [u[1] * u[0], u[1] * u[1]]
+  ];
+  const Q = [
+    [1 - A[0][0], -A[0][1]],
+    [-A[1][0], 1 - A[1][1]]
+  ];
+
+  const V = [
+    obstacles.map((o) => o.pos[0] - targetPos[0]),
+    obstacles.map((o) => o.pos[1] - targetPos[1])
+  ];
+
+  const results = obstacles.map((o, idx) => {
+    const vCol = [V[0][idx], V[1][idx]];
+    const vPerp = segmentLength < ZERO_DISTANCE_EPSILON ? vCol : transformPoint(Q, vCol);
+    const perpDistance = l2Norm(vPerp);
+    const tProj = dot(vCol, u);
+    const isForwardSegment =
+      segmentLength >= ZERO_DISTANCE_EPSILON &&
+      tProj > ZERO_DISTANCE_EPSILON &&
+      tProj < segmentLength - ZERO_DISTANCE_EPSILON;
+    const minSeparation = targetRadius + (o.radius ?? 0.4);
+    const isObstructed = isForwardSegment && perpDistance < minSeparation - 1e-9;
+    return {
+      id: o.id,
+      label: o.label,
+      pos: o.pos,
+      radius: o.radius ?? 0.4,
+      vPerp,
+      perpDistance,
+      tProj,
+      isForwardSegment,
+      minSeparation,
+      isObstructed
+    };
+  });
+
+  const VPerp = [results.map((c) => c.vPerp[0]), results.map((c) => c.vPerp[1])];
+  return { d, u, Q, V, VPerp, results };
+}
+
+export function computeBestShotMatrix(
+  coins,
+  strikerPos,
+  weights = { wSC: 0.25, wCP: 0.25, wAlign: 0.3, wObs: 0.2 }
+) {
+  if (coins.length === 0) {
+    return { rows: [], bestShot: null, hasFeasibleShot: false };
+  }
+
+  const scDistances = coins.map((c) => l2Norm(subtract(c.pos, strikerPos)));
+  const minSC = Math.min(...scDistances);
+  const maxSC = Math.max(...scDistances);
+
+  const cpMatrix = coins.map((c) =>
+    CARROM_POCKETS.map((p) => l2Norm(subtract(p.position, c.pos)))
+  );
+  const allCP = cpMatrix.flat();
+  const minCP = Math.min(...allCP);
+  const maxCP = Math.max(...allCP);
+
+  const wSum = weights.wSC + weights.wCP + weights.wAlign + weights.wObs || 1;
+  const nwSC = weights.wSC / wSum;
+  const nwCP = weights.wCP / wSum;
+  const nwAlign = weights.wAlign / wSum;
+  const nwObs = weights.wObs / wSum;
+
+  let bestShot = null;
+  let bestScore = -1;
+
+  const rows = coins.map((coin, i) => {
+    const dSC = scDistances[i];
+    const normSC = maxSC - minSC > 1e-9 ? (maxSC - dSC) / (maxSC - minSC) : 1;
+    const uSC = dSC >= ZERO_DISTANCE_EPSILON ? normalize(subtract(coin.pos, strikerPos), ZERO_DISTANCE_EPSILON) : [0, 0];
+    const rCoin = coin.radius ?? 0.4;
+
+    const scObstructed = coins.some((other, k) => {
+      if (k === i) return false;
+      return checkCoinCollision(strikerPos, coin.pos, other.pos, 0.45, other.radius ?? 0.4).isObstructed;
+    });
+
+    const cells = CARROM_POCKETS.map((pocket, j) => {
+      const dCP = cpMatrix[i][j];
+      const normCP = maxCP - minCP > 1e-9 ? (maxCP - dCP) / (maxCP - minCP) : 1;
+      const uCP = dCP >= ZERO_DISTANCE_EPSILON ? normalize(subtract(pocket.position, coin.pos), ZERO_DISTANCE_EPSILON) : [0, 0];
+      const alignment = dSC >= ZERO_DISTANCE_EPSILON && dCP >= ZERO_DISTANCE_EPSILON ? dot(uSC, uCP) : 0;
+      const normAlign = (alignment + 1) / 2;
+
+      const cpObstructed = coins.some((other, k) => {
+        if (k === i) return false;
+        return checkCoinCollision(coin.pos, pocket.position, other.pos, rCoin, other.radius ?? 0.4).isObstructed;
+      });
+
+      const isObstructed = scObstructed || cpObstructed;
+      const normClear = isObstructed ? 0 : 1;
+      const score = isObstructed
+        ? 0
+        : nwSC * normSC + nwCP * normCP + nwAlign * normAlign + nwObs * normClear;
+
+      if (!isObstructed && score > bestScore) {
+        bestScore = score;
+        bestShot = {
+          coinIndex: i,
+          pocketIndex: j,
+          coinId: coin.id,
+          coinLabel: coin.label,
+          pocketId: pocket.id,
+          pocketPos: pocket.position,
+          coinPos: coin.pos,
+          score,
+          dSC,
+          dCP,
+          alignment
+        };
+      }
+
+      return {
+        pocketId: pocket.id,
+        dSC,
+        dCP,
+        alignment,
+        isObstructed,
+        normSC,
+        normCP,
+        normAlign,
+        normClear,
+        score
+      };
+    });
+
+    return { coinId: coin.id, coinLabel: coin.label, cells };
+  });
+
+  return {
+    rows,
+    bestShot,
+    hasFeasibleShot: bestShot !== null
+  };
+}
+

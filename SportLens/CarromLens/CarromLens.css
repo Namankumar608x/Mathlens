@@ -1430,3 +1430,60 @@
   color: #0F172A;
   border-color: rgba(15, 23, 42, 0.18);
 }
+
+/* =========================================
+   MODULE 4: MULTI-COIN MATRIX & HEATMAP
+   ========================================= */
+
+.carrom-coin-outer.highlighted-coin {
+  stroke: var(--accent-primary, #10B981);
+  stroke-width: 3px;
+}
+
+.carrom-coin-outer.obstructed-coin {
+  stroke: #EF4444;
+  stroke-width: 3px;
+}
+
+.carrom-matrix-table-wrap {
+  overflow-x: auto;
+  margin-top: 0.4rem;
+}
+
+.carrom-matrix-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-size: 0.84rem;
+  color: var(--text-primary, #F8FAFC);
+}
+
+.carrom-matrix-table th,
+.carrom-matrix-table td {
+  padding: 0.45rem 0.55rem;
+  text-align: center;
+  border-radius: 6px;
+}
+
+.carrom-matrix-table th {
+  font-weight: 700;
+  color: var(--text-muted, #94A3B8);
+}
+
+.carrom-matrix-table td.row-hdr {
+  font-weight: 700;
+  text-align: left;
+}
+
+.carrom-matrix-table tr.selected-row td.row-hdr {
+  color: var(--accent-primary, #10B981);
+}
+
+.carrom-matrix-table td.nearest-cell {
+  outline: 2px solid var(--accent-primary, #10B981);
+  font-weight: 700;
+}
+
+[data-theme="light"] .carrom-matrix-table {
+  color: #0F172A;
+}

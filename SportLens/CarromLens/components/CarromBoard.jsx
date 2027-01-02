@@ -87,7 +87,11 @@ export default function CarromBoard({
   projectionTarget = null,
   reboundSegments = null,
   reflectionDemo = null,
-  hidePockets = false
+  hidePockets = false,
+  extraCoins = null,
+  onExtraCoinChange = null,
+  hideMainCoin = false,
+  multiLines = null
 }) {
   const svgRef = useRef(null);
   const [draggingTarget, setDraggingTarget] = useState(null); // 'coin' | 'striker' | null
@@ -131,6 +135,9 @@ export default function CarromBoard({
       onCoinChange(coords);
     } else if (draggingTarget === 'striker' && onStrikerChange) {
       onStrikerChange(coords);
+    } else if (draggingTarget.startsWith('extra:') && onExtraCoinChange) {
+      const id = draggingTarget.slice(6);
+      onExtraCoinChange(id, coords);
     }
   };
 
@@ -1010,8 +1017,76 @@ export default function CarromBoard({
           </g>
         )}
 
+        {/* Module 4: Multi-coin lines & coins */}
+        {multiLines && multiLines.length > 0 && (
+          <g className="carrom-multi-lines">
+            {multiLines.map((ln, idx) => (
+              <g key={`ml-${idx}`}>
+                <line
+                  x1={toSvgX(ln.from[0])}
+                  y1={toSvgY(ln.from[1])}
+                  x2={toSvgX(ln.to[0])}
+                  y2={toSvgY(ln.to[1])}
+                  stroke={ln.color || '#6366F1'}
+                  strokeWidth={ln.width || 2.2}
+                  strokeDasharray={ln.dashed ? '5 4' : undefined}
+                  markerEnd={ln.arrow ? `url(#arrow-dir-${uid})` : undefined}
+                />
+                {ln.label && (
+                  <text
+                    x={(toSvgX(ln.from[0]) + toSvgX(ln.to[0])) / 2 + 6}
+                    y={(toSvgY(ln.from[1]) + toSvgY(ln.to[1])) / 2 - 4}
+                    className="carrom-angle-label"
+                  >
+                    {ln.label}
+                  </text>
+                )}
+              </g>
+            ))}
+          </g>
+        )}
+
+        {extraCoins &&
+          extraCoins.map((c) => {
+            const cx = toSvgX(c.pos[0]);
+            const cy = toSvgY(c.pos[1]);
+            const rPx = c.radius ? (c.radius / BOARD_SIZE) * BOARD_PX : coinRadius;
+            const isDraggable = Boolean(onExtraCoinChange);
+            return (
+              <g
+                key={`ec-${c.id}`}
+                transform={`translate(${cx}, ${cy})`}
+                className={`carrom-piece-group ${isDraggable ? 'draggable' : ''} ${
+                  draggingTarget === `extra:${c.id}` ? 'active-drag' : ''
+                }`}
+                onPointerDown={(e) => {
+                  if (!isDraggable) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  setDraggingTarget(`extra:${c.id}`);
+                }}
+              >
+                {isDraggable && <circle cx={0} cy={0} r={Math.max(20, rPx + 6)} fill="transparent" />}
+                <circle
+                  cx={0}
+                  cy={0}
+                  r={rPx}
+                  className={`carrom-coin-outer ${c.highlight ? 'highlighted-coin' : ''} ${
+                    c.obstructed ? 'obstructed-coin' : ''
+                  }`}
+                />
+                <circle cx={0} cy={0} r={rPx * 0.62} className="carrom-coin-inner" />
+                <text x={rPx + 5} y={-rPx + 2} className="carrom-piece-label coin">
+                  {c.label}({formatBoardNumber(c.pos[0], 1)},{formatBoardNumber(c.pos[1], 1)})
+                </text>
+              </g>
+            );
+          })}
+
         {/* Coin (C) */}
-        <g
+        {!hideMainCoin && (
+          <g
           transform={`translate(${coinSvgX}, ${coinSvgY})`}
           className={`carrom-piece-group ${draggableCoin ? 'draggable' : ''} ${
             draggingTarget === 'coin' ? 'active-drag' : ''
@@ -1034,6 +1109,7 @@ export default function CarromBoard({
             {coinLabelPrefix}({formatBoardNumber(coinPos[0])},{formatBoardNumber(coinPos[1])})
           </text>
         </g>
+        )}
       </svg>
     </div>
   );

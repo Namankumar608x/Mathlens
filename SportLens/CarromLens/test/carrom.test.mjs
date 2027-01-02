@@ -21,7 +21,16 @@ import {
   multiplyMatrices2x2,
   evaluateReflectionSequence,
   analyzeTrajectoryPeriodicity,
-  predictUnfoldedPeriodicity
+  predictUnfoldedPeriodicity,
+  DEFAULT_MULTI_COINS,
+  DEFAULT_MULTI_STRIKER,
+  buildPositionMatrix,
+  computeStrikerTargetDistances,
+  computeCoinPocketDistanceMatrix,
+  computeProjectionObstruction,
+  checkCoinCollision,
+  computeMultiObstacleObstruction,
+  computeBestShotMatrix
 } from '../math/carrom.js';
 
 let passed = 0;
@@ -234,6 +243,42 @@ const predIrr = predictUnfoldedPeriodicity([5, 5], { kind: 'irrational', value: 
 assert(predIrr.classification === 'non-periodic', 'Module 3 Step 3: irrational sqrt(2) classified non-periodic');
 const predNum = predictUnfoldedPeriodicity([5, 5], { kind: 'numeric', value: 1.4142 });
 assert(predNum.classification === 'inconclusive', 'Module 3 Step 3: decimal approximation classified inconclusive');
+
+// Module 4, Step 1 & 2: Position matrix & striker distances (3.61, 6.08, 5.00)
+const posMat = buildPositionMatrix(DEFAULT_MULTI_COINS);
+assert(posMat.length === 2 && posMat[0].length === 3, 'Module 4 Step 1: 2x3 position matrix');
+const sDist = computeStrikerTargetDistances(DEFAULT_MULTI_COINS, DEFAULT_MULTI_STRIKER);
+assertClose(sDist.rows[0].distance, 3.61, 'Module 4 Step 2: C1 distance 3.61', 0.01);
+assertClose(sDist.rows[1].distance, 6.08, 'Module 4 Step 2: C2 distance 6.08', 0.01);
+assertClose(sDist.rows[2].distance, 5.0, 'Module 4 Step 2: C3 distance 5.00', 0.01);
+assert(sDist.closestCoinId === 'C1', 'Module 4 Step 2: C1 is closest');
+
+// Module 4, Step 3: Coin-pocket distance matrix
+const cpMat = computeCoinPocketDistanceMatrix(DEFAULT_MULTI_COINS);
+assert(cpMat.matrix.length === 3 && cpMat.matrix[0].distances.length === 4, 'Module 4 Step 3: 3x4 distance matrix');
+
+// Module 4, Step 4 & 5: Projection & collision (0.707 < 0.8)
+const projObs = computeProjectionObstruction([2, 2], [10, 10], [6, 5]);
+assertClose(projObs.perpDistance, 0.707, 'Module 4 Step 4: d_perp = 0.707', 0.005);
+const colHit = checkCoinCollision([2, 2], [10, 10], [6, 5], 0.4, 0.4);
+assert(colHit.isObstructed, 'Module 4 Step 5: 0.707 < 0.8 detects collision');
+const colBehind = checkCoinCollision([2, 2], [10, 10], [1, 1], 0.4, 0.4);
+assert(!colBehind.isObstructed, 'Module 4 Step 5: obstacle behind target is not obstructing');
+
+// Module 4, Step 6: Multi-obstacle matrix (0.707, 2.121, 0)
+const multiObs = computeMultiObstacleObstruction([2, 2], [10, 10], 0.4, [
+  { id: 'C2', label: 'C2', pos: [6, 5], radius: 0.4 },
+  { id: 'C3', label: 'C3', pos: [4, 7], radius: 0.4 },
+  { id: 'C4', label: 'C4', pos: [8, 8], radius: 0.4 }
+]);
+assertClose(multiObs.results[0].perpDistance, 0.707, 'Module 4 Step 6: C2 d_perp = 0.707', 0.005);
+assertClose(multiObs.results[1].perpDistance, 2.121, 'Module 4 Step 6: C3 d_perp = 2.121', 0.005);
+assertClose(multiObs.results[2].perpDistance, 0, 'Module 4 Step 6: C4 d_perp = 0', 0.005);
+assert(multiObs.results[0].isObstructed && !multiObs.results[1].isObstructed && multiObs.results[2].isObstructed, 'Module 4 Step 6: C2 Yes, C3 No, C4 Yes');
+
+// Module 4, Step 7: Best shot scoring matrix
+const best = computeBestShotMatrix(DEFAULT_MULTI_COINS, DEFAULT_MULTI_STRIKER);
+assert(best.hasFeasibleShot && best.bestShot !== null, 'Module 4 Step 7: finds feasible best shot');
 
 console.log(`\nResults: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

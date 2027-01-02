@@ -13,4 +13,11 @@ export { default as Module2Step3MultipleRebounds } from './steps/Module2Step3Mul
 export { default as Module3Step1ReflectionPatterns } from './steps/Module3Step1ReflectionPatterns.jsx';
 export { default as Module3Step2TrajectoryPatterns } from './steps/Module3Step2TrajectoryPatterns.jsx';
 export { default as Module3Step3UnfoldedBoard } from './steps/Module3Step3UnfoldedBoard.jsx';
+export { default as Module4Step1PositionMatrix } from './steps/Module4Step1PositionMatrix.jsx';
+export { default as Module4Step2TargetSelection } from './steps/Module4Step2TargetSelection.jsx';
+export { default as Module4Step3PocketDistanceMatrix } from './steps/Module4Step3PocketDistanceMatrix.jsx';
+export { default as Module4Step4ObstructionProjection } from './steps/Module4Step4ObstructionProjection.jsx';
+export { default as Module4Step5CollisionCheck } from './steps/Module4Step5CollisionCheck.jsx';
+export { default as Module4Step6MultiObstacleMatrix } from './steps/Module4Step6MultiObstacleMatrix.jsx';
+export { default as Module4Step7BestShot } from './steps/Module4Step7BestShot.jsx';
 export * from './math/carrom.js';

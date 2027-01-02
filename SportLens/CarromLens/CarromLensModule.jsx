@@ -27,6 +27,13 @@ import Module2Step3MultipleRebounds from './steps/Module2Step3MultipleRebounds';
 import Module3Step1ReflectionPatterns from './steps/Module3Step1ReflectionPatterns';
 import Module3Step2TrajectoryPatterns from './steps/Module3Step2TrajectoryPatterns';
 import Module3Step3UnfoldedBoard from './steps/Module3Step3UnfoldedBoard';
+import Module4Step1PositionMatrix from './steps/Module4Step1PositionMatrix';
+import Module4Step2TargetSelection from './steps/Module4Step2TargetSelection';
+import Module4Step3PocketDistanceMatrix from './steps/Module4Step3PocketDistanceMatrix';
+import Module4Step4ObstructionProjection from './steps/Module4Step4ObstructionProjection';
+import Module4Step5CollisionCheck from './steps/Module4Step5CollisionCheck';
+import Module4Step6MultiObstacleMatrix from './steps/Module4Step6MultiObstacleMatrix';
+import Module4Step7BestShot from './steps/Module4Step7BestShot';
 import './CarromLens.css';
 
 const CARROM_STEPS = [
@@ -166,6 +173,69 @@ const CARROM_STEPS = [
       'Unfold the carrom board like a mirror grid to predict whether a shot repeats using rational vs. irrational slopes.',
     advancedSummary:
       'Map trajectories onto unfolded lattice C_{p,q} = [x₀+20p, y₀+20q] with slope m = q/p and exact reflection counts 2(|p|+|q|).'
+  },
+  {
+    id: 14,
+    module: 4,
+    shortTitle: 'M4.1 Position Matrix',
+    title: 'Module 4, Step 1: Represent Multiple Coins Using a Position Matrix',
+    icon: Grid,
+    basicSummary: 'Place and drag multiple coins on the board and see them stored together in a 2 × n position matrix.',
+    advancedSummary: 'Represent n coin positions as columns of C ∈ ℝ^{2×n} synchronized with interactive board dragging.'
+  },
+  {
+    id: 15,
+    module: 4,
+    shortTitle: 'M4.2 Target Selection',
+    title: 'Module 4, Step 2: Which Coin Should the Striker Target?',
+    icon: Navigation,
+    basicSummary: 'Compute striker-to-coin distances for every coin simultaneously and highlight the closest target.',
+    advancedSummary: 'Form relative displacement matrix D = C − S[1…1] and evaluate column-wise L₂ norms ||Dᵢ||₂.'
+  },
+  {
+    id: 16,
+    module: 4,
+    shortTitle: 'M4.3 Pocket Matrix',
+    title: 'Module 4, Step 3: Construct a Coin-Pocket Distance Matrix',
+    icon: Target,
+    basicSummary: 'Compare distances from every coin to all four pockets in a color-coded heatmap matrix.',
+    advancedSummary: 'Compute pairwise n × 4 distance matrix M_{ij} = ||Pⱼ − Cᵢ||₂ and identify per-coin nearest pockets.'
+  },
+  {
+    id: 17,
+    module: 4,
+    shortTitle: 'M4.4 Obstruction Proj.',
+    title: 'Module 4, Step 4: Can Another Coin Obstruct the Trajectory?',
+    icon: Crosshair,
+    basicSummary: 'Use vector projection to measure how close an obstacle coin sits to the target coin’s intended path.',
+    advancedSummary: 'Construct A = uuᵀ and Q = I − A to decompose v = C₂ − C₁ into v∥ and v⊥ = Qv with d⊥ = ||Qv||₂.'
+  },
+  {
+    id: 18,
+    module: 4,
+    shortTitle: 'M4.5 Collision Check',
+    title: 'Module 4, Step 5: Will the Coins Collide?',
+    icon: FlipHorizontal,
+    basicSummary: 'Compare perpendicular distance against the sum of coin radii r₁ + r₂ along the forward path.',
+    advancedSummary: 'Verify collision via d⊥ < r₁ + r₂ AND forward projection parameter 0 < v·u < ||P − C₁||₂.'
+  },
+  {
+    id: 19,
+    module: 4,
+    shortTitle: 'M4.6 Multi-Obstacle',
+    title: 'Module 4, Step 6: Extend Obstruction Detection to Multiple Coins',
+    icon: Repeat,
+    basicSummary: 'Analyze all obstacle coins at once using a single matrix multiplication Q V.',
+    advancedSummary: 'Apply perpendicular projection matrix Q simultaneously to V ∈ ℝ^{2×m} to obtain V⊥ = Q V.'
+  },
+  {
+    id: 20,
+    module: 4,
+    shortTitle: 'M4.7 Best Shot',
+    title: 'Module 4, Step 7: Predict the Best Possible Shot',
+    icon: Sparkles,
+    basicSummary: 'Combine striker distance, pocket distance, alignment, and obstacles to recommend the best shot.',
+    advancedSummary: 'Normalize all four criteria into [0, 1], weight them into scoring matrix M, and solve (i*, j*) = argmax M_{ij}.'
   }
 ];
 
@@ -329,6 +399,13 @@ export default function CarromLensModule({ level: controlledLevel, isAdvanced: p
         {lessonStep === 11 && <Module3Step1ReflectionPatterns isAdvanced={isAdvanced} />}
         {lessonStep === 12 && <Module3Step2TrajectoryPatterns isAdvanced={isAdvanced} />}
         {lessonStep === 13 && <Module3Step3UnfoldedBoard isAdvanced={isAdvanced} />}
+        {lessonStep === 14 && <Module4Step1PositionMatrix isAdvanced={isAdvanced} />}
+        {lessonStep === 15 && <Module4Step2TargetSelection isAdvanced={isAdvanced} />}
+        {lessonStep === 16 && <Module4Step3PocketDistanceMatrix isAdvanced={isAdvanced} />}
+        {lessonStep === 17 && <Module4Step4ObstructionProjection isAdvanced={isAdvanced} />}
+        {lessonStep === 18 && <Module4Step5CollisionCheck isAdvanced={isAdvanced} />}
+        {lessonStep === 19 && <Module4Step6MultiObstacleMatrix isAdvanced={isAdvanced} />}
+        {lessonStep === 20 && <Module4Step7BestShot isAdvanced={isAdvanced} />}
       </div>
 
       {/* Bottom Internal Lesson Step Navigation */}
